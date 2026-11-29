@@ -35,8 +35,8 @@ export default function FileDrop({ files = [], onChange, onError, multiple = fal
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); if (!disabled) accept(e.dataTransfer.files); }}
         style={{
-          border: `1px dashed ${dragging ? '#1D4ED8' : '#CBD5E1'}`, borderRadius: 8, padding: 24, textAlign: 'center',
-          backgroundColor: dragging ? '#EFF6FF' : '#F8FAFC', cursor: disabled ? 'not-allowed' : 'pointer',
+          border: `1px dashed ${dragging ? '#1D4ED8' : '#E2E8F0'}`, borderRadius: 8, padding: '22px 24px', textAlign: 'center',
+          backgroundColor: dragging ? '#EFF6FF' : '#fff', cursor: disabled ? 'not-allowed' : 'pointer',
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: disabled ? 0.6 : 1,
         }}
       >
@@ -52,8 +52,10 @@ export default function FileDrop({ files = [], onChange, onError, multiple = fal
         style={{ display: 'none' }}
         onChange={(e) => { accept(e.target.files); e.target.value = ''; }}
       />
-      {files.map((file, index) => (
-        <div key={`${file.name}-${index}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', border: '1px solid #E2E8F0', borderRadius: 8, backgroundColor: '#fff' }}>
+      {files.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 8, border: '1px solid #E2E8F0', borderRadius: 8, backgroundColor: '#fff' }}>
+          {files.map((file, index) => (
+        <div key={`${file.name}-${index}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 6, backgroundColor: '#F8FAFC' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.813rem', color: '#334155', minWidth: 0 }}>
             <FiPaperclip size={14} color="#64748B" />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name} ({formatFileSize(file.size)})</span>
@@ -62,7 +64,9 @@ export default function FileDrop({ files = [], onChange, onError, multiple = fal
             <FiX size={14} />
           </button>
         </div>
-      ))}
+          ))}
+        </div>
+      )}
     </div>
   );
 }

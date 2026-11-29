@@ -60,7 +60,40 @@ const ACTION = {
   restore: { label: 'Restore File', icon: FiRefreshCw },
   replace: { label: 'Replace Document', icon: FiRepeat },
   delete: { label: 'Delete File', icon: FiTrash2, color: '#DC2626' },
+  requestCheckout: { label: 'Request Check-Out', icon: FiUnlock },
+  grantCheckout: { label: 'Grant Check-Out', icon: FiCheck, color: '#10B981' },
+  declineCheckout: { label: 'Decline Check-Out', icon: FiX, color: '#DC2626' },
+  withdrawCheckout: { label: 'Withdraw Request', icon: FiX },
 };
+
+/** The status shown for a document; an approved one waiting for check-out permission says so. */
+export const statusText = (doc) => (doc.status === 'approved' && doc.checkoutRequestedBy ? 'Check-Out Requested' : STATUS_LABEL[doc.status] || doc.status);
+
+/**
+ * HR documents: the HR Head of Department (`hr.document.manage`) decides on them and grants check-outs; anyone else
+ * who can see an approved one asks for permission, and works on it once it has been granted to them.
+ */
+function hrActionKeys(doc, can, userId) {
+  const manager = can('hr.document.manage');
+  const may = (key) => manager || can(PERMISSION_FOR[key]);
+  const mine = isCheckedOutBy(doc, userId);
+  const own = isUploader(doc, userId);
+  const asked = idOf(doc.checkoutRequestedBy);
+  switch (doc.status) {
+    case 'draft': return [...['edit', 'submit'].filter((k) => own || may(k)), 'download'];
+    case 'under_review': return [...['approve', 'reject'].filter(may), 'download'];
+    case 'approved': {
+      let checkout = [];
+      if (manager) checkout = asked ? ['grantCheckout', 'declineCheckout'] : ['checkout'];
+      else if (asked && asked === userId) checkout = ['withdrawCheckout'];
+      else if (!asked) checkout = ['requestCheckout'];
+      return ['download', ...checkout, ...['uploadVersion', 'archive'].filter(may)];
+    }
+    case 'checked_out': return ['download', ...['checkin', 'uploadVersion'].filter((k) => mine || may(k))];
+    case 'archived': return [...['restore'].filter(may), 'download'];
+    default: return ['download'];
+  }
+}
 
 const idOf = (ref) => (ref && typeof ref === 'object' ? ref._id : ref);
 
@@ -73,6 +106,8 @@ export const isCheckedOutBy = (doc, userId) => !!userId && idOf(doc.checkedOutBy
  */
 export function documentActions(doc, { variant, can, userId, deleteLabel }) {
   let keys;
+  const label = (key) => ({ key, ...ACTION[key], label: key === 'delete' && deleteLabel ? deleteLabel : ACTION[key].label });
+  if (variant === 'controlled' && doc.module === 'hr') return hrActionKeys(doc, can, userId).map(label);
   if (variant === 'controlled') {
     const mine = isCheckedOutBy(doc, userId);
     switch (doc.status) {
@@ -90,11 +125,5 @@ export function documentActions(doc, { variant, can, userId, deleteLabel }) {
   } else {
     keys = ['download'];
   }
-  return keys
-    .filter((key) => can(PERMISSION_FOR[key]))
-    .map((key) => ({
-      key,
-      ...ACTION[key],
-      label: key === 'delete' && deleteLabel ? deleteLabel : ACTION[key].label,
-    }));
+  return keys.filter((key) => can(PERMISSION_FOR[key])).map(label);
 }

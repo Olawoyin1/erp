@@ -234,7 +234,7 @@ export default function FacilityMaintenance() {
     const items = [];
     if (!canUpdate) return items;
     if (row.status === 'scheduled' || row.status === 'in_progress' || row.status === 'overdue') items.push({ label: 'Edit Schedule', icon: <FiEdit size={14} color="#64748B" />, action: () => setFormFor(row) });
-    if (row.status === 'scheduled' || row.status === 'in_progress' || row.status === 'overdue') items.push({ label: 'Mark Complete', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => open('complete', row) });
+    if (row.status === 'in_progress' || row.status === 'overdue') items.push({ label: 'Mark Complete', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => open('complete', row) });
     if (row.status === 'scheduled' || row.status === 'in_progress' || row.status === 'overdue') items.push({ label: 'Cancel Schedule', icon: <FiX size={14} color="#DC2626" />, color: '#DC2626', action: () => open('cancel', row) });
     return items;
   };
@@ -267,7 +267,7 @@ export default function FacilityMaintenance() {
 
   const viewActions = (record) => (
     <>
-      {canUpdate && (record.status === 'scheduled' || record.status === 'in_progress' || record.status === 'overdue') && <PrimaryButton style={{ backgroundColor: '#16A34A' }} icon={<FiCheck size={14} />} onClick={() => open('complete', record)}>Mark Complete</PrimaryButton>}
+      {canUpdate && (record.status === 'in_progress' || record.status === 'overdue') && <PrimaryButton style={{ backgroundColor: '#16A34A' }} icon={<FiCheck size={14} />} onClick={() => open('complete', record)}>Mark Complete</PrimaryButton>}
       {canUpdate && (record.status === 'scheduled' || record.status === 'in_progress' || record.status === 'overdue') && <SecondaryButton icon={<FiEdit size={14} />} onClick={() => setFormFor(record)}>Edit Schedule</SecondaryButton>}
       {canUpdate && (record.status === 'scheduled' || record.status === 'in_progress' || record.status === 'overdue') && <SecondaryButton danger icon={<FiX size={14} />} onClick={() => open('cancel', record)}>Cancel</SecondaryButton>}
     </>

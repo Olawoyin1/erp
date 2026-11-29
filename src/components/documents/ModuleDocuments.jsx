@@ -15,7 +15,7 @@ import { usePermission } from '../../hooks/usePermission';
 import { selectCurrentUser } from '../../store/authSlice';
 import { fetchDocuments, fetchDocumentStats, selectModuleDocuments } from '../../store/documents/documentsSlice';
 import { blobErrorMessage, displayDate, openDownloadUrl, personName, saveBlob } from './fileHelpers';
-import { MODULE_LABEL, STATUS_LABEL, documentActions, isUploader } from './documentUtils';
+import { MODULE_LABEL, STATUS_LABEL, documentActions, statusText, isUploader } from './documentUtils';
 import DocumentForm from './DocumentForm';
 import DocumentViewer from './DocumentViewer';
 
@@ -92,6 +92,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
   const canArchive = usePermission('core.document.archive');
   const canRestore = usePermission('core.document.restore');
   const canDelete = usePermission('core.document.delete');
+  const canManageHr = usePermission('hr.document.manage');
   const permissionMap = {
     'core.document.view': canView,
     'core.document.approve': canApprove,
@@ -102,6 +103,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
     'core.document.archive': canArchive,
     'core.document.restore': canRestore,
     'core.document.delete': canDelete,
+    'hr.document.manage': canManageHr,
   };
   const can = (permission) => !!permissionMap[permission];
 
@@ -190,7 +192,11 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
       case 'uploadVersion':
       case 'replace': setForm({ mode: 'version', doc }); return;
       case 'reject': setReason(''); setRejecting(doc); return;
-      case 'checkout': setConfirming({ action, doc }); return;
+      case 'checkout':
+      case 'requestCheckout': setConfirming({ action, doc }); return;
+      case 'grantCheckout': await run(() => documentService.grantCheckout(doc._id), 'Check-out granted'); return;
+      case 'declineCheckout': await run(() => documentService.declineCheckout(doc._id), 'Check-out declined'); return;
+      case 'withdrawCheckout': await run(() => documentService.declineCheckout(doc._id), 'Check-out request withdrawn'); return;
       case 'delete': setConfirming({ action, doc }); return;
       case 'approve':
         if (isUploader(doc, userId)) {
@@ -209,9 +215,9 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
 
   const confirmAction = async () => {
     const { action, doc } = confirming;
-    const ok = action === 'checkout'
-      ? await run(() => documentService.checkout(doc._id), 'Document checked out')
-      : await run(() => documentService.delete(doc._id), 'Document removed');
+    const ok = action === 'delete'
+      ? await run(() => documentService.delete(doc._id), 'Document removed')
+      : await run(() => documentService.checkout(doc._id), action === 'requestCheckout' ? 'Check-out requested. The HR Head of Department has to grant it.' : 'Document checked out');
     if (ok) {
       setConfirming(null);
       if (action === 'delete' && viewId === doc._id) setViewId(null);
@@ -249,7 +255,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
     version: { key: 'version', label: 'VERSION', render: (v) => v || 'V1.0' },
     uploadedBy: { key: 'uploadedBy', label: 'UPLOADED BY', render: (v) => personName(v) },
     owner: { key: 'uploadedBy', label: 'OWNER', render: (v) => personName(v) },
-    status: { key: 'status', label: 'STATUS', render: (v) => <Badge status={STATUS_LABEL[v] || v} /> },
+    status: { key: 'status', label: 'STATUS', render: (_, row) => <Badge status={statusText(row)} /> },
     updatedAt: { key: 'updatedAt', label: 'LAST UPDATED', render: (v) => displayDate(v) },
     lastModified: { key: 'updatedAt', label: 'LAST MODIFIED', render: (v) => displayDate(v) },
     uploadDate: { key: 'createdAt', label: 'UPLOAD DATE', render: (v) => displayDate(v) },
@@ -457,7 +463,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
       <Modal
         isOpen={!!confirming}
         onClose={() => setConfirming(null)}
-        title={confirmDelete ? config.deleteConfirmTitle || 'Delete Document?' : 'Check out this file?'}
+        title={confirmDelete ? config.deleteConfirmTitle || 'Delete Document?' : confirming?.action === 'requestCheckout' ? 'Request check-out?' : 'Check out this file?'}
         maxWidth="440px"
         footer={(
           <>
@@ -469,7 +475,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
               style={{ padding: '8px 20px', backgroundColor: confirmDelete ? '#DC2626' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 6, fontWeight: 600, cursor: 'pointer', opacity: busy ? 0.7 : 1, display: 'inline-flex', alignItems: 'center', gap: 6 }}
             >
               {confirmDelete ? <FiTrash2 size={14} /> : <FiUnlock size={14} />}
-              {busy ? 'Working…' : confirmDelete ? config.deleteConfirmButton || 'Delete Document' : 'Check Out File'}
+              {busy ? 'Working…' : confirmDelete ? config.deleteConfirmButton || 'Delete Document' : confirming?.action === 'requestCheckout' ? 'Request Check-Out' : 'Check Out File'}
             </button>
           </>
         )}
@@ -477,7 +483,9 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
         <p style={{ margin: 0, color: '#475569' }}>
           {confirmDelete
             ? `This permanently removes the document, its file and its revision history from the ${title} list. This cannot be undone.`
-            : 'Checking out this document will lock it for editing while you work on a new version. Other users can still view and download the current version.'}
+            : confirming?.action === 'requestCheckout'
+              ? 'The HR Head of Department has to grant permission before this document is checked out to you.'
+              : 'Checking out this document will lock it for editing while you work on a new version. Other users can still view and download the current version.'}
         </p>
         <p style={{ margin: '12px 0 0', fontWeight: 600, color: '#0F172A' }}>
           {confirming?.doc.docNo} {confirming?.doc.title}

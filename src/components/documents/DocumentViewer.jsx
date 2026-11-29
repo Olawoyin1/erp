@@ -5,7 +5,7 @@ import Badge from '../ui/Badge';
 import { documentService } from '../../services/documents.service';
 import { apiError, unwrap } from '../../services/apiHelpers';
 import { displayDate, displayDateTime, formatFileSize, personName } from './fileHelpers';
-import { ACCESS_LABEL, STATUS_LABEL, isUploader } from './documentUtils';
+import { ACCESS_LABEL, isUploader, statusText } from './documentUtils';
 
 const LOG_STYLE = {
   'CHECKED-OUT': { color: '#DC2626', bg: '#FEF2F2' },
@@ -83,7 +83,7 @@ function ViewerPanel({ docId, config, actions, userId, onAction, onClose, notify
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <FiFileText size={18} color="#1D4ED8" />
               <span style={{ fontSize: '0.813rem', color: '#64748B' }}>Status:</span>
-              <Badge status={STATUS_LABEL[doc.status] || doc.status} />
+              <Badge status={statusText(doc)} />
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {actions(doc).map((action) => {
@@ -147,7 +147,8 @@ function ViewerPanel({ docId, config, actions, userId, onAction, onClose, notify
                 <Field label="DATE UPLOADED">{displayDate(doc.createdAt)}</Field>
                 <Field label="LAST MODIFIED">{displayDate(doc.updatedAt)}</Field>
                 <Field label="DEPARTMENT">{doc.departmentId?.name || '—'}</Field>
-                <Field label="STATUS">{STATUS_LABEL[doc.status] || doc.status}</Field>
+                <Field label="STATUS">{statusText(doc)}</Field>
+                {doc.status === 'approved' && doc.checkoutRequestedBy && <Field label="CHECK-OUT REQUESTED BY">{personName(doc.checkoutRequestedBy)}</Field>}
                 {doc.status === 'checked_out' && <Field label="CHECKED OUT BY">{personName(doc.checkedOutBy)}</Field>}
               </div>
               <div style={{ padding: 16, backgroundColor: '#F8FAFC', borderRadius: 8, border: '1px solid #E2E8F0' }}>
