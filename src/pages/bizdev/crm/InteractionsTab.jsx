@@ -47,6 +47,8 @@ function InteractionFormModal({ interaction, parent, clients, officers, defaultC
   const [busy, setBusy] = useState(false);
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
   const clientOf = (id) => clients.find((c) => c._id === id);
+  // A follow-up carries the email and BD officer over from the client's record, so neither is asked for.
+  const withFollowUp = followUp || form.followUp === 'yes';
 
   const pickClient = (id) => {
     const c = clientOf(id);
@@ -58,14 +60,15 @@ function InteractionFormModal({ interaction, parent, clients, officers, defaultC
     if (!form.clientId) next.clientId = 'Choose the client';
     if (!form.date) next.date = 'Choose the date';
     if (!form.primaryContact.trim()) next.primaryContact = 'Enter the primary contact';
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter a valid email address';
-    if (!form.bdOfficerId) next.bdOfficerId = 'Choose the BD officer';
+    if (!withFollowUp && !/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter a valid email address';
+    if (!withFollowUp && !form.bdOfficerId) next.bdOfficerId = 'Choose the BD officer';
     if (!form.summary.trim()) next.summary = 'Write a short summary';
     if (!followUp && form.followUp === 'yes' && !form.followUpDate) next.followUpDate = 'Choose the follow-up date';
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = {
-      date: form.date, primaryContact: form.primaryContact.trim(), email: form.email.trim(), type: form.type, bdOfficerId: form.bdOfficerId, summary: form.summary.trim(),
+      date: form.date, primaryContact: form.primaryContact.trim(), type: form.type, summary: form.summary.trim(),
+      ...(withFollowUp ? {} : { email: form.email.trim(), bdOfficerId: form.bdOfficerId }),
       ...(followUp ? { purpose: form.purpose.trim() || undefined } : { followUpRequired: form.followUp === 'yes', followUpDate: form.followUp === 'yes' ? form.followUpDate : undefined }),
     };
     setBusy(true);
@@ -116,7 +119,7 @@ function InteractionFormModal({ interaction, parent, clients, officers, defaultC
         {!followUp && (
           <TwoCol>
             <Field label="Primary contact" required error={errors.primaryContact}><Input value={form.primaryContact} onChange={(e) => set('primaryContact', e.target.value)} placeholder="e.g Jane Doe" error={Boolean(errors.primaryContact)} /></Field>
-            <Field label="Email" required error={errors.email}><Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="e.g jane@crane.com" error={Boolean(errors.email)} /></Field>
+            {!withFollowUp && <Field label="Email" required error={errors.email}><Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="e.g jane@crane.com" error={Boolean(errors.email)} /></Field>}
           </TwoCol>
         )}
         {followUp && (
@@ -124,16 +127,11 @@ function InteractionFormModal({ interaction, parent, clients, officers, defaultC
         )}
         <TwoCol>
           <Field label="Type"><Choice value={form.type} onChange={(v) => set('type', v)} options={plainOptions(INTERACTION_TYPES)} /></Field>
-          {followUp
-            ? <Field label="Follow-up date" required error={errors.date}><DatePicker value={form.date} onChange={(e) => set('date', e.target.value)} /></Field>
-            : <Field label="BD officer" required error={errors.bdOfficerId}><Choice value={form.bdOfficerId} onChange={(v) => set('bdOfficerId', v)} options={officers} placeholder="Select an officer" searchable error={errors.bdOfficerId} /></Field>}
+          {followUp && <Field label="Follow-up date" required error={errors.date}><DatePicker value={form.date} onChange={(e) => set('date', e.target.value)} /></Field>}
+          {!withFollowUp && <Field label="BD officer" required error={errors.bdOfficerId}><Choice value={form.bdOfficerId} onChange={(v) => set('bdOfficerId', v)} options={officers} placeholder="Select an officer" searchable error={errors.bdOfficerId} /></Field>}
         </TwoCol>
         {followUp && (
-          <>
-            <Field label="Email" required error={errors.email}><Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} error={Boolean(errors.email)} /></Field>
-            <Field label="BD officer" required error={errors.bdOfficerId}><Choice value={form.bdOfficerId} onChange={(v) => set('bdOfficerId', v)} options={officers} placeholder="Select an officer" searchable error={errors.bdOfficerId} /></Field>
-            <Field label="Purpose" error={errors.purpose}><Input value={form.purpose} onChange={(e) => set('purpose', e.target.value)} placeholder="e.g Share proposal" /></Field>
-          </>
+          <Field label="Purpose" error={errors.purpose}><Input value={form.purpose} onChange={(e) => set('purpose', e.target.value)} placeholder="e.g Share proposal" /></Field>
         )}
         {!followUp && (
           <TwoCol>
@@ -155,15 +153,16 @@ function InteractionFormModal({ interaction, parent, clients, officers, defaultC
 function InteractionDrawer({ interactionId, refreshKey, canEdit, canFollowUp, canUpload, onClose, onEdit, onFollowUp }) {
   const [tab, setTab] = useState('details');
   const { record: i, error, loading } = useRecord(interactionService, interactionId, refreshKey);
+  const hasFollowUp = Boolean(i && (i.followUpRequired || i.followUpCount > 0));
   return (
-    <Drawer isOpen onClose={onClose} title={i?.clientName || 'Interaction'} subtitle={i ? `${i.clientSector || '—'} • ${i.bdOfficerName || '—'}` : ''} width="680px">
+    <Drawer isOpen onClose={onClose} title={i?.clientName || 'Interaction'} subtitle={i ? [i.clientSector || '—', hasFollowUp ? null : i.bdOfficerName || '—'].filter(Boolean).join(' • ') : ''} width="680px">
       <DataState loading={loading} error={error} empty={!i}>
         {i && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <Strip>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: '#64748B' }}>Interaction: <InteractionBadge type={i.type} /></span>
               <span style={{ display: 'inline-flex', gap: 8 }}>
-                {canFollowUp && i.followUpRequired && !i.followUpLogged && <PrimaryButton icon={<FiPlus size={14} />} onClick={() => onFollowUp(i)}>Add Follow-up</PrimaryButton>}
+                {canFollowUp && <PrimaryButton icon={<FiPlus size={14} />} onClick={() => onFollowUp(i)}>Add Follow-up</PrimaryButton>}
                 {canEdit && <SecondaryButton icon={<FiEdit size={14} />} onClick={() => onEdit(i)}>Edit</SecondaryButton>}
               </span>
             </Strip>
@@ -171,20 +170,17 @@ function InteractionDrawer({ interactionId, refreshKey, canEdit, canFollowUp, ca
             {tab === 'details' && (
               <>
                 <DetailGrid items={[
-                  ['Client', i.clientName], ['Date', formatDate(i.date)], ['Primary contact', i.primaryContact], ['Email', i.email],
-                  ['Follow-up', i.followUpRequired ? 'Yes' : 'No'], ['Follow-up date', i.followUpDate ? formatDate(i.followUpDate) : '—'], ['BD officer', i.bdOfficerName],
+                  ['Client', i.clientName], ['Date', formatDate(i.date)], ['Type', i.type], ['Primary contact', i.primaryContact],
+                  hasFollowUp ? null : ['Email', i.email],
+                  ['Follow-up', i.followUpRequired ? 'Yes' : 'No'], ['Follow-up date', i.followUpDate ? formatDate(i.followUpDate) : '—'],
+                  hasFollowUp ? null : ['BD officer', i.bdOfficerName],
                 ]}
                 />
-                <Panel title={i.parent ? 'Summary' : 'Summary from previous meeting'}>{i.summary}</Panel>
-                {i.parent && (
-                  <Panel title="Follow-up to">
-                    {i.parent.type} on {formatDate(i.parent.date)}: {i.parent.summary}
-                  </Panel>
-                )}
-                {(i.followUps || []).map((f) => (
+                <Panel title="Latest summary">{i.summary}</Panel>
+                {(i.history || []).map((f) => (
                   <div key={f._id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <DetailGrid items={[['Follow-up date', formatDate(f.date)], ['Follow-up type', f.type], ['Purpose', f.purpose], ['Logged by', f.bdOfficerName]]} />
-                    <Panel title="Summary from follow-up meeting">{f.summary}</Panel>
+                    <DetailGrid items={[['Date', formatDate(f.date)], ['Type', f.type], f.purpose ? ['Purpose', f.purpose] : null, ['Primary contact', f.primaryContact]]} />
+                    <Panel title={`Summary from ${formatDate(f.date)}`}>{f.summary}</Panel>
                   </div>
                 ))}
               </>
@@ -237,7 +233,7 @@ export default function InteractionsTab({ notify, initialClientId = '' }) {
           <button type="button" className="icon-btn" title="View interaction" onClick={() => setViewId(i._id)}><FiEye size={15} /></button>
           <RowMenu items={[
             ...(canUpdate ? [{ label: 'Edit Interaction', icon: <FiEdit size={13} />, action: () => setForm({ interaction: i }) }] : []),
-            ...(canCreate && i.followUpRequired && !i.followUpLogged ? [{ label: 'Add Follow-up', icon: <FiPlus size={13} />, action: () => setForm({ parent: i }) }] : []),
+            ...(canCreate ? [{ label: 'Add Follow-up', icon: <FiPlus size={13} />, action: () => setForm({ parent: i }) }] : []),
           ]} />
         </div>
       ),

@@ -104,7 +104,6 @@ export const facilityMaintenanceService = {
   get:      (id)     => apiClient.get(`/facility-maintenance/${id}`),
   update:   (id, data) => apiClient.patch(`/facility-maintenance/${id}`, data),
   history:  (id, params) => apiClient.get(`/facility-maintenance/${id}/history`, { params }),
-  start:    (id)     => apiClient.post(`/facility-maintenance/${id}/start`),
   complete: (id)     => apiClient.post(`/facility-maintenance/${id}/complete`),
   cancel:   (id, reason) => apiClient.post(`/facility-maintenance/${id}/cancel`, { reason }),
 };

@@ -257,7 +257,7 @@ export default function TrainingParticipants({ training, onBack, showToast, onCh
     return () => { cancelled = true; };
   }, [training._id, attempt]);
 
-  const markable = ['active', 'completed', 'evaluation'].includes(training.status);
+  const markable = training.status === 'active';
   const evaluable = ['completed', 'evaluation'].includes(training.status);
   const enrollable = ['scheduled', 'active'].includes(training.status);
 

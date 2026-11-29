@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { FiPlus, FiEye, FiCheck, FiX, FiFileText, FiSlash, FiPackage, FiDownload, FiPaperclip } from 'react-icons/fi';
+import { FiPlus, FiEye, FiEdit, FiCheck, FiX, FiFileText, FiSlash, FiPackage, FiDownload, FiPaperclip } from 'react-icons/fi';
 import Drawer from '../../components/ui/Drawer';
 import RowMenu from '../../components/ui/RowMenu';
 import { DatePicker, Input, Textarea } from '../../components/ui/FormField';
@@ -88,11 +88,15 @@ function defaultDepartmentId(me, departments, moduleName) {
   return match?._id || '';
 }
 
-function NewRequestModal({ me, employees, departments, moduleName, onClose, onSaved }) {
-  const [form, setForm] = useState({
+function NewRequestModal({ record, me, employees, departments, moduleName, onClose, onSaved }) {
+  const editing = Boolean(record);
+  const [form, setForm] = useState(() => (record ? {
+    title: record.requestTitle || '', category: record.requestType, quantity: record.quantity ?? '', unit: record.unit || 'Units', requestedBy: refId(record.requestedBy),
+    requiredDate: record.requiredDate ? ymd(record.requiredDate) : '', urgency: record.urgency || 'routine', purpose: record.description || '', departmentId: refId(record.departmentId),
+  } : {
     title: '', category: 'Office Supplies', quantity: '', unit: 'Units', requestedBy: me?.employeeId || '', requiredDate: '', urgency: 'routine', purpose: '',
     departmentId: defaultDepartmentId(me, departments, moduleName),
-  });
+  }));
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -116,24 +120,29 @@ function NewRequestModal({ me, employees, departments, moduleName, onClose, onSa
     if (!validate()) return;
     setBusy(true);
     try {
-      const res = await adminRequestService.create({
-        requestType: form.category,
-        requestedBy: form.requestedBy,
-        ...(form.departmentId ? { departmentId: form.departmentId } : {}),
+      const changes = {
         requestTitle: form.title.trim(),
         description: form.purpose.trim(),
         quantity: Number(form.quantity),
         unit: form.unit,
         requiredDate: form.requiredDate,
         urgency: form.urgency,
-      });
+      };
+      const res = editing
+        ? await adminRequestService.update(record._id, changes)
+        : await adminRequestService.create({
+          requestType: form.category,
+          requestedBy: form.requestedBy,
+          ...(form.departmentId ? { departmentId: form.departmentId } : {}),
+          ...changes,
+        });
       const saved = res.data?.data;
       let note = '';
       if (files.length && saved?._id) {
         const failed = await uploadStagedFiles(adminRequestService, saved._id, files);
         if (failed.length) note = ` Documents not attached: ${failed.join('; ')}`;
       }
-      onSaved(`Request ${saved?.requestId || ''} submitted for approval.${note}`);
+      onSaved(`Request ${saved?.requestId || ''} ${editing ? 'updated' : 'submitted for approval'}.${note}`);
     } catch (err) {
       setError(apiError(err, 'The request could not be submitted'));
       setErrors(fieldErrorsOf(err?.response?.data?.error));
@@ -146,13 +155,13 @@ function NewRequestModal({ me, employees, departments, moduleName, onClose, onSa
     <Drawer
       isOpen
       onClose={onClose}
-      title="New Request"
-      subtitle="Submit a request for review and approval"
+      title={editing ? 'Edit Request' : 'New Request'}
+      subtitle={editing ? 'You can change a request until Procurement approves or rejects it' : 'Submit a request for review and approval'}
       width="680px"
       footer={(
         <>
           <SecondaryButton onClick={onClose} disabled={busy}>Cancel</SecondaryButton>
-          <PrimaryButton onClick={submit} disabled={busy}>{busy ? 'Submitting…' : 'Submit Request'}</PrimaryButton>
+          <PrimaryButton onClick={submit} disabled={busy}>{busy ? 'Saving…' : editing ? 'Save Changes' : 'Submit Request'}</PrimaryButton>
         </>
       )}
     >
@@ -162,7 +171,7 @@ function NewRequestModal({ me, employees, departments, moduleName, onClose, onSa
         </Field>
         <TwoCol min={150}>
           <Field label="Request category" required error={errors.requestType}>
-            <Choice value={form.category} onChange={(v) => set('category', v)} options={CATEGORIES} />
+            <Choice value={form.category} onChange={(v) => set('category', v)} options={CATEGORIES} disabled={editing} />
           </Field>
           <Field label="Quantity" required error={errors.quantity}>
             <Input type="number" min="0" step="any" value={form.quantity} onChange={(e) => set('quantity', e.target.value)} placeholder="0" error={Boolean(errors.quantity)} />
@@ -173,8 +182,8 @@ function NewRequestModal({ me, employees, departments, moduleName, onClose, onSa
         </TwoCol>
         <TwoCol>
           <Field label="Requested by" required error={errors.requestedBy}>
-            {me?.employeeId ? (
-              <Input value={me.fullName} disabled />
+            {editing || me?.employeeId ? (
+              <Input value={editing ? refName(record.requestedBy, 'fullName') : me.fullName} disabled />
             ) : (
               <Choice value={form.requestedBy} onChange={(v) => set('requestedBy', v)} searchable placeholder="Select an employee" options={toOptions(employees, (e) => `${e.fullName} (${e.employeeId})`)} error={errors.requestedBy} />
             )}
@@ -184,8 +193,8 @@ function NewRequestModal({ me, employees, departments, moduleName, onClose, onSa
           </Field>
         </TwoCol>
         <Field label="Department" error={errors.departmentId}>
-          {me?.departmentId ? (
-            <Input value={me.departmentName || ''} disabled />
+          {editing || me?.departmentId ? (
+            <Input value={editing ? refName(record.departmentId, 'name') : me.departmentName || ''} disabled />
           ) : (
             <Choice value={form.departmentId} onChange={(v) => set('departmentId', v)} searchable placeholder="Select a department" options={toOptions(departments, 'name')} error={errors.departmentId} />
           )}
@@ -233,7 +242,7 @@ function HistoryItem({ color, title, titleColor = '#0F172A', subtitle, when }) {
 }
 
 // ─── View Request Drawer ──────────────────────────────────────────────────────
-function ViewRequestDrawer({ id, refreshKey, onClose, canApproveNow, ownRequest, canUpload, onApprove, onReject, onComplete, onCancel, busy }) {
+function ViewRequestDrawer({ id, refreshKey, onClose, canApproveNow, canRejectNow, canEdit, onEdit, ownRequest, canUpload, onApprove, onReject, onComplete, onCancel, busy }) {
   const { showToast } = useToast();
   const { record, error, loading } = useRecord(adminRequestService, id, refreshKey);
   const [tab, setTab] = useState('details');
@@ -302,7 +311,18 @@ function ViewRequestDrawer({ id, refreshKey, onClose, canApproveNow, ownRequest,
                     <FiCheck size={14} /> Approve
                   </button>
                 )}
-                {/* Reject button removed — rejection is not part of the approval workflow */}
+                {canRejectNow(record) && (
+                  <button onClick={() => onReject(record)} disabled={busy}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 12px', fontSize: '0.85rem', backgroundColor: '#fff', color: '#DC2626', borderRadius: 6, border: '1px solid #FECACA', cursor: busy ? 'not-allowed' : 'pointer' }}>
+                    <FiX size={14} /> Reject
+                  </button>
+                )}
+                {canEdit(record) && (
+                  <button onClick={() => onEdit(record)} disabled={busy}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 12px', fontSize: '0.85rem', backgroundColor: '#fff', color: '#1D4ED8', borderRadius: 6, border: '1px solid #BFDBFE', cursor: 'pointer' }}>
+                    <FiEdit size={14} /> Edit
+                  </button>
+                )}
                 {canUpload(record) && (
                   <button onClick={() => onCancel(record)} disabled={busy}
                     style={{ padding: '6px 12px', fontSize: '0.85rem', backgroundColor: '#fff', color: '#64748B', borderRadius: 6, border: '1px solid #E2E8F0', cursor: 'pointer' }}>
@@ -452,7 +472,12 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
   const ownRequest = (r) => Boolean(myEmployeeId) && refId(r.requestedBy) === myEmployeeId;
   const canApproveNow = (r) => r.status === 'pending' && Boolean(STEP_PERMISSIONS[r.currentStep]) && (isSuperAdmin || can(STEP_PERMISSIONS[r.currentStep]));
   const canWithdraw = (r) => r.status === 'pending' && (canUpdate || ownRequest(r));
-  const canAttach = (r) => r.status === 'pending' && (canUpdate || ownRequest(r));
+  const procurementActed = (r) => (r.approvals || []).some((a) => a.step === 'procurement_review');
+  const canAttach = (r) => r.status === 'pending' && !procurementActed(r) && (canUpdate || ownRequest(r));
+  const canEdit = (r) => r.status === 'pending' && !procurementActed(r) && (canUpdate || (canCreate && ownRequest(r)));
+  const myUserId = user?._id || user?.id;
+  // Whoever has already approved a request cannot turn round and reject it.
+  const canRejectNow = (r) => canApproveNow(r) && !ownRequest(r) && !(r.approvals || []).some((a) => refId(a.by) === myUserId);
 
   const list = useProcList(admRequestsSlice, { initialFilters: { status: '', urgency: '', requestType: '', departmentId: '' }, withStats: false });
   const run = useRunAction(admRequestsSlice);
@@ -461,6 +486,7 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
   const exporter = useExport(adminRequestService, list, selection, EXPORT_COLUMNS, 'requests.csv');
 
   const [formOpen, setFormOpen] = useState(false);
+  const [editRecord, setEditRecord] = useState(null);
   const [viewId, setViewId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -493,8 +519,11 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
     if (canApproveNow(row) && !ownRequest(row)) {
       items.push({ label: 'Approve Request', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => open('approve', row) });
     }
-    if (canApproveNow(row) && !ownRequest(row)) {
-      // items.push({ label: 'Reject Request', icon: <FiX size={14} color="#DC2626" />, color: '#DC2626', action: () => open('reject', row) }); // reject removed from workflow
+    if (canRejectNow(row)) {
+      items.push({ label: 'Reject Request', icon: <FiX size={14} color="#DC2626" />, color: '#DC2626', action: () => open('reject', row) });
+    }
+    if (canEdit(row)) {
+      items.push({ label: 'Edit Request', icon: <FiEdit size={14} color="#64748B" />, action: () => { setViewId(null); setEditRecord(row); } });
     }
     if (row.status === 'approved' && canDecide) {
       items.push({ label: 'Mark as Issued', icon: <FiPackage size={14} color="#2563EB" />, action: () => open('complete', row) });
@@ -529,7 +558,7 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
       },
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [can, isSuperAdmin, myEmployeeId]);
+  ], [can, isSuperAdmin, myEmployeeId, myUserId]);
 
   const viewActions = (record) => (
     <>
@@ -601,12 +630,28 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
         />
       )}
 
+      {editRecord && (
+        <NewRequestModal
+          key={editRecord._id}
+          record={editRecord}
+          me={me}
+          employees={lookups.employees}
+          departments={lookups.departments}
+          moduleName={moduleName}
+          onClose={() => setEditRecord(null)}
+          onSaved={(message) => { setEditRecord(null); showToast(message, 'success'); refresh(); }}
+        />
+      )}
+
       {viewId && (
         <ViewRequestDrawer
           id={viewId}
           refreshKey={refreshKey}
           onClose={() => setViewId(null)}
           canApproveNow={canApproveNow}
+          canRejectNow={canRejectNow}
+          canEdit={canEdit}
+          onEdit={(record) => { setViewId(null); setEditRecord(record); }}
           ownRequest={ownRequest}
           canUpload={canAttach}
           busy={busy}
