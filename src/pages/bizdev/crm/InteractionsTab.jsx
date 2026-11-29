@@ -235,13 +235,10 @@ export default function InteractionsTab({ notify, initialClientId = '' }) {
       render: (v, i) => (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
           <button type="button" className="icon-btn" title="View interaction" onClick={() => setViewId(i._id)}><FiEye size={15} /></button>
-          {(canUpdate || (canCreate && i.followUpRequired && !i.followUpLogged)) && (
-            <RowMenu items={[
-              ...(canUpdate ? [{ label: 'Edit Interaction', icon: <FiEdit size={13} />, action: () => setForm({ interaction: i }) }] : []),
-              ...(canCreate && i.followUpRequired && !i.followUpLogged ? [{ label: 'Add Follow-up', icon: <FiPlus size={13} />, action: () => setForm({ parent: i }) }] : []),
-            ]}
-            />
-          )}
+          <RowMenu items={[
+            ...(canUpdate ? [{ label: 'Edit Interaction', icon: <FiEdit size={13} />, action: () => setForm({ interaction: i }) }] : []),
+            ...(canCreate && i.followUpRequired && !i.followUpLogged ? [{ label: 'Add Follow-up', icon: <FiPlus size={13} />, action: () => setForm({ parent: i }) }] : []),
+          ]} />
         </div>
       ),
     },

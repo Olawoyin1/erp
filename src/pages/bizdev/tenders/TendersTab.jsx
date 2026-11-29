@@ -270,7 +270,7 @@ export default function TendersTab({ notify, openId = '' }) {
   const [nonce, setNonce] = useState(0);
 
   const refresh = () => { setNonce((n) => n + 1); list.reload(); selection.clear(); };
-  const saved = (message) => { setForm(null); notify(message); refresh(); };
+  const saved = (message) => { const editedId = form?.tender?._id || null; setForm(null); if (editedId) setViewId(editedId); notify(message); refresh(); };
 
   const runConfirmed = async () => {
     setBusy(true);
@@ -303,7 +303,7 @@ export default function TendersTab({ notify, openId = '' }) {
       ];
     }
     return [
-      ...(perms.update ? [{ label: 'Edit Tender', icon: <FiEdit size={13} />, action: () => setForm({ tender: t }) }] : []),
+      ...(perms.update ? [{ label: 'Edit Tender', icon: <FiEdit size={13} />, action: () => { setViewId(null); setForm({ tender: t }); } }] : []),
       ...(perms.decide && t.stage === 'clarification' ? [
         { label: 'Mark as Awarded', icon: <FiCheck size={13} />, color: '#059669', action: () => ask('awarded', t) },
         { label: 'Mark as Not Awarded', icon: <FiX size={13} />, color: '#DC2626', action: () => ask('not_awarded', t) },
@@ -327,7 +327,7 @@ export default function TendersTab({ notify, openId = '' }) {
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="icon-btn" title="View tender" onClick={() => setViewId(t._id)}><FiEye size={15} /></button>
-            {items.length > 0 && <RowMenu items={items} />}
+            <RowMenu items={items} />
           </div>
         );
       },
@@ -375,7 +375,7 @@ export default function TendersTab({ notify, openId = '' }) {
           refreshKey={nonce}
           perms={perms}
           onClose={() => setViewId(null)}
-          onEdit={(t) => setForm({ tender: t })}
+          onEdit={(t) => { setViewId(null); setForm({ tender: t }); }}
           onDecide={ask}
           onArchive={(t) => ask('archive', t)}
           onConvert={setConvertFor}

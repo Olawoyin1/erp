@@ -19,7 +19,6 @@ export default function RowMenu({ items = [] }) {
       setOpen(false);
     };
     document.addEventListener('mousedown', handler);
-    // Also close on scroll to avoid detached menus
     window.addEventListener('scroll', () => setOpen(false), true);
     return () => {
       document.removeEventListener('mousedown', handler);
@@ -37,11 +36,13 @@ export default function RowMenu({ items = [] }) {
     }
   }, [open]);
 
+  if (!items.length) return <div style={{ width: 28, height: 28, flexShrink: 0 }} />;
+
   return (
     <div style={{ position: 'relative', display: 'inline-block' }} ref={ref}>
       <button
         onClick={() => setOpen(v => !v)}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8', padding: '4px', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8', padding: '4px', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, flexShrink: 0 }}
         onMouseEnter={e => e.currentTarget.style.background = '#F1F5F9'}
         onMouseLeave={e => e.currentTarget.style.background = 'none'}
       >

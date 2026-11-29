@@ -293,21 +293,19 @@ export default function ClientsTab({ notify, onNewOpportunity }) {
     { key: 'relationship', label: 'RELATIONSHIP', render: (v) => <RelationshipBadge value={v} /> },
     {
       key: 'actions', label: 'ACTIONS', align: 'right',
-      render: (v, c) => (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
-          <button type="button" className="icon-btn" title="View client" onClick={() => setViewId(c._id)}><FiEye size={15} /></button>
-          {c.status === 'active' && (canUpdate || canArchive) && (
-            <RowMenu items={[
-              ...(canUpdate ? [{ label: 'Edit Client', icon: <FiEdit size={13} />, action: () => setForm({ client: c }) }] : []),
-              ...(canArchive ? [{ label: 'Archive Client', icon: <FiArchive size={13} />, action: () => { setArchiveError(''); setArchiveTarget(c); } }] : []),
-            ]}
-            />
-          )}
-          {c.status === 'archived' && canArchive && (
-            <RowMenu items={[{ label: 'Restore Client', icon: <FiRotateCcw size={13} />, action: () => restore(c) }]} />
-          )}
-        </div>
-      ),
+      render: (v, c) => {
+        const menuItems = [
+          ...(c.status === 'active' && canUpdate ? [{ label: 'Edit Client', icon: <FiEdit size={13} />, action: () => setForm({ client: c }) }] : []),
+          ...(c.status === 'active' && canArchive ? [{ label: 'Archive Client', icon: <FiArchive size={13} />, action: () => { setArchiveError(''); setArchiveTarget(c); } }] : []),
+          ...(c.status === 'archived' && canArchive ? [{ label: 'Restore Client', icon: <FiRotateCcw size={13} />, action: () => restore(c) }] : []),
+        ];
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="icon-btn" title="View client" onClick={() => setViewId(c._id)}><FiEye size={15} /></button>
+            <RowMenu items={menuItems} />
+          </div>
+        );
+      },
     },
   ];
 

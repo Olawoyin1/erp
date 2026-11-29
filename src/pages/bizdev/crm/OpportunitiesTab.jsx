@@ -429,7 +429,7 @@ export default function OpportunitiesTab({ notify, initialNewForClient = '', onV
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="icon-btn" title="View opportunity" onClick={() => setViewId(o._id)}><FiEye size={15} /></button>
-            {items.length > 0 && <RowMenu items={items} />}
+            <RowMenu items={items} />
           </div>
         );
       },

@@ -45,7 +45,7 @@ export default function TaskBoard({ board, loading, canMove, onOpen, onMove }) {
                   onDragStart={() => setDragging(task)}
                   onDragEnd={() => { setDragging(null); setOver(null); }}
                   onClick={() => onOpen(task)}
-                  style={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}
+                  style={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, cursor: canMove ? (dragging?._id === task._id ? 'grabbing' : 'grab') : 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>{task.taskNo}</span>
