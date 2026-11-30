@@ -170,6 +170,7 @@ export default function App() {
           <Route path="engineering-docs" element={<EngineeringDocuments />} />
           <Route path="calibration" element={<CalibrationRecords />} />
           <Route path="resources" element={<ResourceAllocation />} />
+          <Route path="offshore-travel" element={<OffshoreTravelDocuments />} />
           <Route path="requests" element={<AdministrativeRequests module="technical|engineering" />} />
           <Route path="tasks" element={<TechnicalTasks />} />
           <Route path="reports" element={<TechnicalReports />} />
@@ -241,6 +242,7 @@ export default function App() {
           <Route path="audits" element={<AuditManagement />} />
           <Route path="calibration" element={<QualityCalibrationRecords />} />
           <Route path="inspections" element={<MaterialsInspection />} />
+          <Route path="offshore-travel" element={<OffshoreTravelDocuments />} />
           <Route path="requests" element={<AdministrativeRequests module="quality" />} />
           <Route path="tasks" element={<QualityTasks />} />
           <Route path="documents" element={<QMSDocuments />} />

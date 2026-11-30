@@ -227,11 +227,11 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
   const columns = [
     ...config.columns.map((name) => allColumns[name]),
     {
-      key: 'actions', label: 'ACTIONS', align: 'right',
+      key: 'actions', label: 'ACTIONS', align: 'left',
       render: (_, row) => {
         const items = rowMenuItems(row);
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 6, whiteSpace: 'nowrap' }}>
             <button className="icon-btn" title="View Task" onClick={() => setDetailId(row._id)}><FiEye size={15} /></button>
             {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
           </div>

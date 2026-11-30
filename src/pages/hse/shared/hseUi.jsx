@@ -38,3 +38,41 @@ export function FileList({ title = 'Attached documents', files, download, kinds,
     </div>
   );
 }
+
+/** Header of a View drawer as designed: an icon beside the record's name, with the reference line under it. */
+export function DrawerTitle({ icon, title, subtitle, tone = '#1D4ED8' }) {
+  return (
+    <span style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+      <span style={{ color: tone, display: 'flex', marginTop: 2 }}>{icon}</span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A' }}>{title}</span>
+        {subtitle && <span style={{ fontSize: '0.78rem', fontWeight: 400, color: '#94A3B8' }}>{subtitle}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** The grey full-width strip under the header: the status on the left, the record's actions on the right. */
+export function DrawerStatusBar({ status, children }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', background: '#F8FAFC', margin: '-24px -24px 0', padding: '14px 24px' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: '#64748B' }}>{status ? <>Status: {status}</> : null}</span>
+      <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap' }}>{children}</span>
+    </div>
+  );
+}
+
+/** The bordered two-column details card. */
+export function DrawerDetails({ items }) {
+  return (
+    <div style={{ border: '1px solid #E2E8F0', borderRadius: 10, padding: 20, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 24px' }}>
+      {items.filter(Boolean).map(([label, value]) => (
+        <div key={label} style={{ minWidth: 0 }}>
+          <div style={{ fontSize: '0.7rem', color: '#64748B', textTransform: 'uppercase' }}>{label}</div>
+          <div style={{ fontSize: '0.85rem', color: '#0F172A', marginTop: 4, wordBreak: 'break-word' }}>{value === '' || value == null ? '—' : value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+

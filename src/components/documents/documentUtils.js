@@ -64,6 +64,7 @@ const ACTION = {
   grantCheckout: { label: 'Grant Check-Out', icon: FiCheck, color: '#10B981' },
   declineCheckout: { label: 'Decline Check-Out', icon: FiX, color: '#DC2626' },
   withdrawCheckout: { label: 'Withdraw Request', icon: FiX },
+  retrieve: { label: 'Retrieve', icon: FiX, color: '#DC2626' },
 };
 
 /** The status shown for a document; an approved one waiting for check-out permission says so. */
@@ -121,7 +122,8 @@ export function documentActions(doc, { variant, can, userId, deleteLabel }) {
   } else if (variant === 'library') {
     keys = ['replace', 'download', 'delete'];
   } else if (variant === 'plain') {
-    keys = ['download', 'delete'];
+    const mayRetrieve = can(`${doc.module}.document.manage`) || can('core.document.archive');
+    return ['download', ...(mayRetrieve ? ['retrieve'] : [])].map(label);
   } else {
     keys = ['download'];
   }

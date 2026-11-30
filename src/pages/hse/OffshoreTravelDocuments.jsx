@@ -11,12 +11,11 @@ import { offshoreTravelService } from '../../services/hse.service';
 import { countFilters, fieldErrorsOf, formatDate, statValue, statusLabel, ymd } from '../procurement/shared/procUtils';
 import { useExport, useProcList, useRecord, useRunAction, useSelection } from '../procurement/shared/procHooks';
 import {
-  Choice, ConfirmModal, DetailGrid, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, PageHeader, Panel,
-  PrimaryButton, ReasonModal, RecordSummary, SecondaryButton, StatusLine, TabBar, TwoCol, ViewHeader,
-} from '../procurement/shared/ProcUi';
+  Choice, ConfirmModal, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, PageHeader, Panel,
+  PrimaryButton, ReasonModal, RecordSummary, SecondaryButton, TabBar, TwoCol, } from '../procurement/shared/ProcUi';
 import { AttachField } from '../procurement/shared/ProcExtras';
 import { HistoryTimeline, Pill } from '../administration/shared/AdmUi';
-import { FileList } from './shared/hseUi';
+import { FileList, DrawerDetails, DrawerStatusBar, DrawerTitle } from './shared/hseUi';
 import { nameOf, idOf, openSignedDownload, toFileRows } from './shared/hseUtils';
 import { useHseLookups } from './shared/useScreenLookups';
 
@@ -222,19 +221,16 @@ function ViewDocumentModal({ id, refreshKey, actions, onClose }) {
   const { record, error, loading } = useRecord(offshoreTravelService, id, refreshKey);
   const [tab, setTab] = useState('details');
   return (
-    <Drawer isOpen onClose={onClose} title="" width="680px">
+    <Drawer isOpen onClose={onClose} title={<DrawerTitle icon={<FiAward size={18} />} title={record?.documentType || 'Offshore Travel Document'} subtitle={record ? `${nameOf(record.employeeId)} • ${record.certificateNo}` : ''} />} width="680px">
       {loading && <div style={{ padding: 24, color: '#64748B' }}>Loading document…</div>}
       {error && <FormError message={error} />}
       {record && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: -10 }}>
-          <ViewHeader icon={<FiAward size={22} />} title={record.documentType} subtitle={`${nameOf(record.employeeId)} • ${record.certificateNo}`} />
-          <StatusLine status={<Status status={record.status} />}>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>{actions(record)}</div>
-          </StatusLine>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <DrawerStatusBar status={<Status status={record.status} />}>{actions(record)}</DrawerStatusBar>
           <TabBar tabs={[{ id: 'details', label: 'Details' }, { id: 'history', label: 'History' }]} active={tab} onChange={setTab} />
           {tab === 'details' && (
             <>
-              <DetailGrid
+              <DrawerDetails
                 items={[
                   ['Employee', nameOf(record.employeeId)],
                   ['Document type', record.documentType],
@@ -345,15 +341,15 @@ export default function OffshoreTravelDocuments() {
     {
       key: 'actions',
       label: 'ACTIONS',
-      align: 'right',
+      align: 'left',
       render: (_, row) => {
         const items = menuItems(row);
         const hasFile = row.attachmentCount > 0 && row.status !== 'rejected';
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, whiteSpace: 'nowrap' }}>
             <button type="button" className="icon-btn" title="View Document" aria-label="View document" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
-            {hasFile && <button type="button" className="icon-btn" title="Download certificate" aria-label="Download certificate" onClick={() => downloadLatest(row)} style={{ color: '#64748B', cursor: 'pointer' }}><FiDownload size={16} /></button>}
-            {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
+            {hasFile ? <button type="button" className="icon-btn" title="Download certificate" aria-label="Download certificate" onClick={() => downloadLatest(row)} style={{ color: '#64748B', cursor: 'pointer', width: 28, justifyContent: 'center' }}><FiDownload size={16} /></button> : <span style={{ width: 28, flexShrink: 0 }} />}
+            {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 28, flexShrink: 0 }} />}
           </div>
         );
       },
