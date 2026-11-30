@@ -57,6 +57,7 @@ export const emergencyContactService = {
   get:       (id)     => apiClient.get(`/emergency-contacts/${id}`),
   update:    (id, data) => apiClient.patch(`/emergency-contacts/${id}`, data),
   remove:    (id)     => apiClient.delete(`/emergency-contacts/${id}`),
+  approve:   (id)     => apiClient.post(`/emergency-contacts/${id}/approve`),
 };
 
 // ─── Reports — /hse/reports ───────────────────────────────────────────────────

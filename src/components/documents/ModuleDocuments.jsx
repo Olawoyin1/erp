@@ -93,6 +93,8 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
   const canRestore = usePermission('core.document.restore');
   const canDelete = usePermission('core.document.delete');
   const canManageHr = usePermission('hr.document.manage');
+  const canManageHse = usePermission('hse.document.manage');
+  const canManageQuality = usePermission('quality.document.manage');
   const permissionMap = {
     'core.document.view': canView,
     'core.document.approve': canApprove,
@@ -104,6 +106,8 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
     'core.document.restore': canRestore,
     'core.document.delete': canDelete,
     'hr.document.manage': canManageHr,
+    'hse.document.manage': canManageHse,
+    'quality.document.manage': canManageQuality,
   };
   const can = (permission) => !!permissionMap[permission];
 
@@ -134,6 +138,8 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
     if (config.variant === 'library' || config.variant === 'plain') params.controlled = false;
     if (query) params.q = query;
     if (filters.status) params.status = filters.status;
+    // A retrieved document leaves the active list.
+    if (config.variant === 'plain') params.status = 'approved';
     if (filters.category) params.category = filters.category;
     return params;
   }, [module, query, filters, config.variant]);
@@ -197,7 +203,8 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
       case 'grantCheckout': await run(() => documentService.grantCheckout(doc._id), 'Check-out granted'); return;
       case 'declineCheckout': await run(() => documentService.declineCheckout(doc._id), 'Check-out declined'); return;
       case 'withdrawCheckout': await run(() => documentService.declineCheckout(doc._id), 'Check-out request withdrawn'); return;
-      case 'delete': setConfirming({ action, doc }); return;
+      case 'delete':
+      case 'retrieve': setConfirming({ action, doc }); return;
       case 'approve':
         if (isUploader(doc, userId)) {
           notify('You uploaded this document, so someone else must approve it.', 'error');
@@ -217,10 +224,12 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
     const { action, doc } = confirming;
     const ok = action === 'delete'
       ? await run(() => documentService.delete(doc._id), 'Document removed')
+      : action === 'retrieve'
+      ? await run(() => documentService.archive(doc._id), 'Document retrieved')
       : await run(() => documentService.checkout(doc._id), action === 'requestCheckout' ? 'Check-out requested. The HR Head of Department has to grant it.' : 'Document checked out');
     if (ok) {
       setConfirming(null);
-      if (action === 'delete' && viewId === doc._id) setViewId(null);
+      if ((action === 'delete' || action === 'retrieve') && viewId === doc._id) setViewId(null);
     }
   };
 
@@ -264,22 +273,22 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
   const actionsColumn = {
     key: 'actions',
     label: 'ACTIONS',
-    align: 'right',
+    align: 'left',
     render: (_, row) => {
       const items = actionsFor(row);
       if (config.actionStyle === 'inline') {
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 16, whiteSpace: 'nowrap' }}>
             {items.map((item) => {
-              const Icon = item.key === 'delete' ? FiTrash2 : FiDownload;
+              const Icon = item.key === 'delete' ? FiTrash2 : item.key === 'retrieve' ? item.icon : FiDownload;
               return (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => perform(item.key, row)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500, color: item.key === 'delete' ? '#DC2626' : '#334155' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500, color: item.key === 'delete' || item.key === 'retrieve' ? '#DC2626' : '#334155' }}
                 >
-                  <Icon size={14} /> {item.key === 'delete' ? config.inlineDeleteLabel || 'Delete' : 'Download'}
+                  <Icon size={14} /> {item.key === 'delete' ? config.inlineDeleteLabel || 'Delete' : item.key === 'retrieve' ? 'Retrieve' : 'Download'}
                 </button>
               );
             })}
@@ -288,14 +297,14 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
       }
       if (config.actionStyle === 'register') {
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 6, whiteSpace: 'nowrap' }}>
             <button className="icon-btn" title="View" onClick={() => setViewId(row._id)}><FiEye size={15} /></button>
             {can('core.document.view') && <button className="icon-btn" title="Download" onClick={() => perform('download', row)}><FiDownload size={15} /></button>}
           </div>
         );
       }
       return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 6, whiteSpace: 'nowrap' }}>
           <button className="icon-btn" title="View Details" onClick={() => setViewId(row._id)}><FiEye size={15} /></button>
           {items.length > 0 ? (
             <RowMenu items={items.map((item) => ({ label: item.label, icon: <item.icon size={13} style={{ marginRight: 8 }} />, color: item.color, action: () => perform(item.key, row) }))} />
@@ -310,7 +319,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
   const statusOptions = [{ value: '', label: 'All statuses' }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))];
   const hasFilterControls = config.variant === 'controlled' || config.variant === 'register' || config.categories.length > 0;
   const getStat = (statKey) => entry.stats.find((s) => s.key === statKey)?.value ?? '—';
-  const confirmDelete = confirming?.action === 'delete';
+  const confirmDelete = confirming?.action === 'delete' || confirming?.action === 'retrieve';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -482,7 +491,9 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
       >
         <p style={{ margin: 0, color: '#475569' }}>
           {confirmDelete
-            ? `This permanently removes the document, its file and its revision history from the ${title} list. This cannot be undone.`
+            ? confirming?.action === 'retrieve'
+              ? `Are you sure you want to retrieve this document? This will remove it from the active ${title} list.`
+              : `This permanently removes the document, its file and its revision history from the ${title} list. This cannot be undone.`
             : confirming?.action === 'requestCheckout'
               ? 'The HR Head of Department has to grant permission before this document is checked out to you.'
               : 'Checking out this document will lock it for editing while you work on a new version. Other users can still view and download the current version.'}

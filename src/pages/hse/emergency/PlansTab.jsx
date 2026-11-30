@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FiPlus, FiEye, FiDownload, FiRefreshCw, FiArchive, FiCheck, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiEye, FiDownload, FiRefreshCw, FiArchive, FiCheck, FiBell } from 'react-icons/fi';
 import Drawer from '../../../components/ui/Drawer';
 import RowMenu from '../../../components/ui/RowMenu';
 import { DatePicker, Input, Textarea } from '../../../components/ui/FormField';
@@ -10,12 +10,12 @@ import { emergencyPlanService } from '../../../services/hse.service';
 import { countFilters, fieldErrorsOf, formatDate, statusLabel, ymd } from '../../procurement/shared/procUtils';
 import { useExport, useProcList, useRecord, useRunAction, useSelection } from '../../procurement/shared/procHooks';
 import {
-  Choice, ConfirmModal, DetailGrid, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, Panel,
-  PrimaryButton, ReasonModal, RecordSummary, SecondaryButton, StatusLine, TwoCol,
+  Choice, ConfirmModal, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, Panel,
+  PrimaryButton, ReasonModal, RecordSummary, SecondaryButton, TwoCol,
 } from '../../procurement/shared/ProcUi';
 import { AttachField } from '../../procurement/shared/ProcExtras';
-import { HistoryTimeline, Pill } from '../../administration/shared/AdmUi';
-import { FileList } from '../shared/hseUi';
+import { Pill } from '../../administration/shared/AdmUi';
+import { DrawerDetails, DrawerStatusBar, DrawerTitle, FileList } from '../shared/hseUi';
 import { nameOf, openSignedDownload, toFileRows } from '../shared/hseUtils';
 import { useHseLookups } from '../shared/useScreenLookups';
 
@@ -72,7 +72,7 @@ function UploadPlanModal({ onClose, onSaved }) {
         location: form.location === ALL_SITES ? '' : form.location,
         description: form.description.trim(),
       }, files[0]);
-      onSaved('Plan uploaded successfully');
+      onSaved('Plan uploaded. It becomes active once the HSE Head of Department approves it.');
     } catch (err) {
       setError(apiError(err, 'The plan could not be uploaded'));
       setErrors(fieldErrorsOf(err?.response?.data?.error));
@@ -153,7 +153,7 @@ function ReplacePlanModal({ plan, onClose, onSaved }) {
     setBusy(true);
     try {
       await emergencyPlanService.replace(plan._id, reason.trim(), files[0]);
-      onSaved(`Plan replaced, now v${plan.version + 1}`);
+      onSaved(`Plan replaced (v${plan.version + 1}). It becomes active once the HSE Head of Department approves it.`);
     } catch (err) {
       setError(apiError(err, 'The plan could not be replaced'));
       setErrors(fieldErrorsOf(err?.response?.data?.error));
@@ -198,15 +198,13 @@ function ReplacePlanModal({ plan, onClose, onSaved }) {
 function ViewPlanDrawer({ id, refreshKey, actions, onClose }) {
   const { record, error, loading } = useRecord(emergencyPlanService, id, refreshKey);
   return (
-    <Drawer isOpen onClose={onClose} title={record ? record.planName : 'Emergency Plan'} subtitle={record?.planId} width="680px">
+    <Drawer isOpen onClose={onClose} title={<DrawerTitle icon={<FiBell size={18} />} tone="#DC2626" title={record ? record.planName : 'Emergency Plan'} subtitle={record?.planId} />} width="680px">
       {loading && <div style={{ color: '#64748B' }}>Loading plan…</div>}
       {error && <FormError message={error} />}
       {record && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <StatusLine status={<Status status={record.status} />}>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>{actions(record)}</div>
-          </StatusLine>
-          <DetailGrid
+          <DrawerStatusBar status={<Status status={record.status} />}>{actions(record)}</DrawerStatusBar>
+          <DrawerDetails
             items={[
               ['Plan ID', record.planId],
               ['Plan category', record.planCategory],
@@ -226,7 +224,6 @@ function ViewPlanDrawer({ id, refreshKey, actions, onClose }) {
             download={(file) => openSignedDownload(() => emergencyPlanService.downloadFile(record._id, file.id))}
             empty="No plan file is attached."
           />
-          <HistoryTimeline key={`${record._id}-${refreshKey}`} load={emergencyPlanService.history} id={record._id} title="Plan history" />
         </div>
       )}
     </Drawer>
@@ -237,6 +234,7 @@ export default function PlansTab({ showToast }) {
   const { can } = usePermissions();
   const canCreate = can('hse.emergencyplan.create');
   const canUpdate = can('hse.emergencyplan.update');
+  const canApprove = can('hse.emergencyplan.approve');
   const canExport = can('hse.emergencyplan.export');
 
   const list = useProcList(hsePlansSlice, { initialFilters: { status: '', planCategory: '', location: '', dateFrom: '', dateTo: '' }, withStats: false });
@@ -288,11 +286,10 @@ export default function PlansTab({ showToast }) {
     const items = [];
     if (row.status === 'active') {
       if (canUpdate) items.push({ label: 'Replace Plan', icon: <FiRefreshCw size={14} color="#64748B" />, action: () => setReplaceFor(row) });
-      if (canUpdate) items.push({ label: 'Mark Under Review', icon: <FiSearch size={14} color="#64748B" />, action: () => open('review', row) });
-      if (canUpdate) items.push({ label: 'Archive Plan', icon: <FiArchive size={14} color="#64748B" />, action: () => open('archive', row) });
+      if (canApprove) items.push({ label: 'Archive Plan', icon: <FiArchive size={14} color="#64748B" />, action: () => open('archive', row) });
     }
-    if (row.status === 'under_review' && canUpdate) items.push({ label: 'Mark as Active', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => open('active', row) });
-    items.push({ label: 'Download Plan', icon: <FiDownload size={14} color="#64748B" />, action: () => downloadPlan(row) });
+    if (row.status === 'under_review' && canApprove) items.push({ label: 'Mark as Active', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => open('active', row) });
+    if (row.status !== 'under_review') items.push({ label: 'Download Plan', icon: <FiDownload size={14} color="#64748B" />, action: () => downloadPlan(row) });
     return items;
   };
 
@@ -307,9 +304,9 @@ export default function PlansTab({ showToast }) {
     {
       key: 'actions',
       label: 'ACTIONS',
-      align: 'right',
+      align: 'left',
       render: (_, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, whiteSpace: 'nowrap' }}>
           <button type="button" className="icon-btn" title="View Plan" aria-label="View plan" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
           <RowMenu items={menuItems(row)} />
         </div>
@@ -320,7 +317,7 @@ export default function PlansTab({ showToast }) {
   const viewActions = (record) => (
     <>
       {canUpdate && record.status === 'active' && <SecondaryButton icon={<FiRefreshCw size={14} />} onClick={() => setReplaceFor(record)}>Replace Plan</SecondaryButton>}
-      {canUpdate && record.status === 'under_review' && <PrimaryButton style={{ backgroundColor: '#16A34A' }} icon={<FiCheck size={14} />} onClick={() => open('active', record)}>Mark as Active</PrimaryButton>}
+      {canApprove && record.status === 'under_review' && <PrimaryButton style={{ backgroundColor: '#16A34A' }} icon={<FiCheck size={14} />} onClick={() => open('active', record)}>Mark as Active</PrimaryButton>}
     </>
   );
 
@@ -393,18 +390,6 @@ export default function PlansTab({ showToast }) {
           error={actionError}
           onClose={() => setConfirm(null)}
           onConfirm={() => doAction('markActive', [confirm.row._id], 'Plan marked active')}
-        />
-      )}
-      {confirm?.type === 'review' && (
-        <ConfirmModal
-          title="Mark Plan Under Review?"
-          message="Use this when the plan is being revised. It can be marked active again once the review is done."
-          detail={summary(confirm.row)}
-          confirmLabel="Mark Under Review"
-          busy={busy}
-          error={actionError}
-          onClose={() => setConfirm(null)}
-          onConfirm={() => doAction('markUnderReview', [confirm.row._id], 'Plan marked under review')}
         />
       )}
     </>

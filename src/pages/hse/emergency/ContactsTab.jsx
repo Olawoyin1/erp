@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FiPlus, FiEye, FiEdit, FiTrash2, FiPhoneCall } from 'react-icons/fi';
+import { FiPlus, FiEye, FiEdit, FiTrash2, FiPhoneCall, FiCheck } from 'react-icons/fi';
 import Drawer from '../../../components/ui/Drawer';
 import RowMenu from '../../../components/ui/RowMenu';
 import { Input } from '../../../components/ui/FormField';
@@ -10,10 +10,12 @@ import { emergencyContactService } from '../../../services/hse.service';
 import { countFilters, fieldErrorsOf, formatDate } from '../../procurement/shared/procUtils';
 import { useExport, useProcList, useRecord, useRunAction, useSelection } from '../../procurement/shared/procHooks';
 import {
-  Choice, ConfirmModal, DetailGrid, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar,
-  PrimaryButton, RecordSummary, SecondaryButton, TwoCol, ViewHeader,
+  Choice, ConfirmModal, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar,
+  PrimaryButton, RecordSummary, SecondaryButton, TwoCol,
 } from '../../procurement/shared/ProcUi';
 import { idOf, nameOf } from '../shared/hseUtils';
+import { Pill } from '../../administration/shared/AdmUi';
+import { DrawerDetails, DrawerStatusBar, DrawerTitle } from '../shared/hseUi';
 import { useHseLookups } from '../shared/useScreenLookups';
 
 const SECTIONS = ['locations', 'contactTypes', 'organisations'];
@@ -133,16 +135,18 @@ function ContactFormModal({ record, lookups, onClose, onSaved }) {
   );
 }
 
+const ApprovalPill = ({ status }) => (status === 'pending' ? <Pill tone="amber">Pending Approval</Pill> : <Pill tone="green">Approved</Pill>);
+
 function ViewContactDrawer({ id, refreshKey, actions, onClose }) {
   const { record, error, loading } = useRecord(emergencyContactService, id, refreshKey);
   return (
-    <Drawer isOpen onClose={onClose} title="Emergency Contact" width="680px">
+    <Drawer isOpen onClose={onClose} title={<DrawerTitle icon={<FiPhoneCall size={18} />} title={record?.contactName || 'Emergency Contact'} subtitle={record?.phone} />} width="680px">
       {loading && <div style={{ color: '#64748B' }}>Loading contact…</div>}
       {error && <FormError message={error} />}
       {record && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <ViewHeader icon={<FiPhoneCall size={20} />} title={record.contactName} subtitle={record.phone}>{actions(record)}</ViewHeader>
-          <DetailGrid
+          <DrawerStatusBar status={<ApprovalPill status={record.approvalStatus} />}>{actions(record)}</DrawerStatusBar>
+          <DrawerDetails
             items={[
               ['Organisation', record.organisation],
               ['Contact type', record.contactType],
@@ -164,6 +168,7 @@ export default function ContactsTab({ showToast }) {
   const canCreate = can('hse.emergencycontact.create');
   const canUpdate = can('hse.emergencycontact.update');
   const canDelete = can('hse.emergencycontact.delete');
+  const canApprove = can('hse.emergencycontact.approve');
   const canExport = can('hse.emergencycontact.export');
 
   const list = useProcList(hseContactsSlice, { initialFilters: { contactType: '', organisation: '', location: '' }, withStats: false });
@@ -199,13 +204,16 @@ export default function ContactsTab({ showToast }) {
 
   const menuItems = (row) => {
     const items = [];
+    if (canApprove && row.approvalStatus === 'pending') items.push({ label: 'Approve Contact', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => approve(row) });
     if (canUpdate) items.push({ label: 'Edit Contact', icon: <FiEdit size={14} color="#64748B" />, action: () => setFormFor(row) });
     if (canDelete) items.push({ label: 'Delete Contact', icon: <FiTrash2 size={14} color="#DC2626" />, color: '#DC2626', action: () => { setDeleteError(''); setDeleteRow(row); } });
     return items;
   };
 
   const columns = [
-    { key: 'contactName', label: 'CONTACT NAME', render: (v) => <span style={{ fontWeight: 600, color: '#0F172A' }}>{v}</span> },
+    { key: 'contactName', label: 'CONTACT NAME', render: (v, row) => (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#0F172A' }}>{v}{row.approvalStatus === 'pending' && <ApprovalPill status="pending" />}</span>
+    ) },
     { key: 'organisation', label: 'ORGANISATION', render: (v) => <span style={{ color: '#64748B' }}>{v}</span> },
     { key: 'contactType', label: 'TYPE', render: (v) => <span style={{ color: '#64748B' }}>{v}</span> },
     { key: 'role', label: 'ROLE', render: (v) => <span style={{ color: '#334155' }}>{v}</span> },
@@ -215,11 +223,11 @@ export default function ContactsTab({ showToast }) {
     {
       key: 'actions',
       label: 'ACTIONS',
-      align: 'right',
+      align: 'left',
       render: (_, row) => {
         const items = menuItems(row);
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8, whiteSpace: 'nowrap' }}>
             <button type="button" className="icon-btn" title="View Contact" aria-label="View contact" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
             {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
           </div>
@@ -228,8 +236,19 @@ export default function ContactsTab({ showToast }) {
     },
   ];
 
+  const approve = async (row) => {
+    try {
+      await emergencyContactService.approve(row._id);
+      showToast('Contact approved', 'success');
+      refresh();
+    } catch (err) {
+      showToast(apiError(err, 'The contact could not be approved'), 'error');
+    }
+  };
+
   const viewActions = (record) => (
     <>
+      {canApprove && record.approvalStatus === 'pending' && <PrimaryButton style={{ backgroundColor: '#16A34A' }} icon={<FiCheck size={14} />} onClick={() => approve(record)}>Approve</PrimaryButton>}
       {canUpdate && <SecondaryButton icon={<FiEdit size={14} />} onClick={() => setFormFor(record)}>Edit</SecondaryButton>}
       {canDelete && <SecondaryButton danger icon={<FiTrash2 size={14} />} onClick={() => { setDeleteError(''); setDeleteRow(record); }}>Delete</SecondaryButton>}
     </>
