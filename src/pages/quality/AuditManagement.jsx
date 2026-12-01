@@ -14,7 +14,7 @@ import {
   Choice, ConfirmModal, DetailGrid, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, PageHeader, Panel,
   PrimaryButton, RecordSummary, SecondaryButton, StatusLine, TabBar, TwoCol, ViewHeader,
 } from '../procurement/shared/ProcUi';
-import { AttachField, AttachToRecordDialog } from '../procurement/shared/ProcExtras';
+import { AttachField } from '../procurement/shared/ProcExtras';
 import { HistoryTimeline, Pill } from '../administration/shared/AdmUi';
 import { FileList } from '../hse/shared/hseUi';
 import { idOf, nameOf, openSignedDownload, toFileRows } from '../hse/shared/hseUtils';
@@ -47,11 +47,6 @@ const EXPORT_COLUMNS = [
   { label: 'Status', value: (r) => statusLabel(r.status) },
 ];
 
-/** The header "Upload" dialog attaches the audit report to a completed audit that has none yet. */
-const reportApi = {
-  list: (params) => qualityAuditService.list({ ...params, status: 'completed', reportAttached: false }),
-  uploadAttachment: (id, file) => qualityAuditService.uploadReport(id, file),
-};
 
 function AuditFormModal({ record, onClose, onSaved }) {
   const editing = Boolean(record);
@@ -164,15 +159,16 @@ function AuditFormModal({ record, onClose, onSaved }) {
           <Field label="End date" required error={errors.endDate}>
             <DatePicker value={form.endDate} onChange={(e) => set('endDate', e.target.value)} error={Boolean(errors.endDate)} />
           </Field>
-          {form.auditType === 'Supplier/Vendor Audit' && (
+          {form.auditType === 'Supplier/Vendor Audit' ? (
             <Field label="Vendor audited" required error={errors.relatedVendorId}>
               <Choice value={form.relatedVendorId} onChange={(v) => set('relatedVendorId', v)} searchable placeholder="Select vendor" options={(lookups.vendors || []).map((v) => ({ value: v._id, label: v.vendorName }))} error={errors.relatedVendorId} />
             </Field>
-          )}
-          {form.auditType === 'External Client Audit' && (
+          ) : form.auditType === 'External Client Audit' ? (
             <Field label="Client (optional)" error={errors.relatedClientId}>
               <Choice value={form.relatedClientId} onChange={(v) => set('relatedClientId', v)} searchable placeholder="Select client" options={(lookups.clients || []).map((c) => ({ value: c._id, label: c.clientName }))} error={errors.relatedClientId} />
             </Field>
+          ) : (
+            <div />
           )}
         </TwoCol>
         <Field label="Audit objective" required error={errors.auditObjective}>
@@ -361,7 +357,6 @@ export default function AuditManagement() {
   const [viewId, setViewId] = useState(null);
   const [reportFor, setReportFor] = useState(null);
   const [rescheduleFor, setRescheduleFor] = useState(null);
-  const [uploadOpen, setUploadOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [filterOpen, setFilterOpen] = useState(false);
   const [confirm, setConfirm] = useState(null);
@@ -428,10 +423,16 @@ export default function AuditManagement() {
       render: (_, row) => {
         const items = menuItems(row);
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="icon-btn" title="View Audit" aria-label="View audit" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
-            {row.reportAttached && <button type="button" className="icon-btn" title="Download audit report" aria-label="Download audit report" onClick={() => downloadReport(row)} style={{ color: '#64748B', cursor: 'pointer' }}><FiDownload size={16} /></button>}
-            {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, width: 96 }}>
+            <button type="button" className="icon-btn" title="View Audit" aria-label="View audit" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer', flexShrink: 0 }}><FiEye size={16} /></button>
+            <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {row.reportAttached && (
+                <button type="button" className="icon-btn" title="Download audit report" aria-label="Download audit report" onClick={() => downloadReport(row)} style={{ color: '#64748B', cursor: 'pointer' }}><FiDownload size={16} /></button>
+              )}
+            </div>
+            <div style={{ width: 28, flexShrink: 0 }}>
+              {items.length > 0 && <RowMenu items={items} />}
+            </div>
           </div>
         );
       },
@@ -469,9 +470,7 @@ export default function AuditManagement() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Audit Management" subtitle="Plan, schedule, and track quality system audits across projects and operations">
-        {canDecide && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Audit Management" subtitle="Plan, schedule, and track quality system audits across projects and operations" />
 
       <TabBar tabs={[{ id: 'schedule', label: 'Audit Schedule' }]} active="schedule" onChange={() => {}} />
 
@@ -528,16 +527,6 @@ export default function AuditManagement() {
       )}
       {reportFor && <UploadReportModal audit={reportFor} onClose={() => setReportFor(null)} onSaved={(message) => { setReportFor(null); showToast(message, 'success'); refresh(); }} />}
       {rescheduleFor && <RescheduleModal audit={rescheduleFor} onClose={() => setRescheduleFor(null)} onSaved={(message) => { setRescheduleFor(null); showToast(message, 'success'); refresh(); }} />}
-      {uploadOpen && (
-        <AttachToRecordDialog
-          api={reportApi}
-          title="Upload Audit Report"
-          recordNoun="completed audit"
-          recordLabel={(row) => `${row.auditId} — ${row.auditTitle}`}
-          onClose={() => setUploadOpen(false)}
-          onDone={(message) => { setUploadOpen(false); showToast(message, 'success'); refresh(); }}
-        />
-      )}
 
       {viewId && <ViewAuditModal id={viewId} refreshKey={refreshKey} actions={viewActions} onClose={() => setViewId(null)} />}
 

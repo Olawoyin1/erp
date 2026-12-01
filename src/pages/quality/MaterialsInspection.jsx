@@ -262,11 +262,13 @@ export default function MaterialsInspection() {
       label: 'ACTIONS',
       align: 'right',
       render: (_, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
           <button type="button" className="icon-btn" title="View Goods Receipt" aria-label="View goods receipt" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
-          {canUpdate && row.status === 'pending' ? (
-            <button type="button" className="icon-btn" title="Update Inspection Status" aria-label="Update inspection status" onClick={() => setUpdateFor(row)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEdit2 size={15} /></button>
-          ) : <span style={{ width: 24 }} />}
+          <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {canUpdate && row.status === 'pending' && (
+              <button type="button" className="icon-btn" title="Update Inspection Status" aria-label="Update inspection status" onClick={() => setUpdateFor(row)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEdit2 size={15} /></button>
+            )}
+          </div>
         </div>
       ),
     },

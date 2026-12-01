@@ -293,7 +293,9 @@ export default function CalibrationRecords() {
       label: 'ACTIONS',
       align: 'right',
       render: (_, row) => (
-        <button type="button" className="icon-btn" title="View Instrument" aria-label="View instrument" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+          <button type="button" className="icon-btn" title="View Instrument" aria-label="View instrument" onClick={() => setViewId(row._id)} style={{ color: '#64748B', cursor: 'pointer' }}><FiEye size={16} /></button>
+        </div>
       ),
     },
   ];
@@ -315,9 +317,7 @@ export default function CalibrationRecords() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Calibration Records" subtitle="Register of measuring and test instruments with calibration status">
-        {canLog && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setLogFor('pick')}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Calibration Records" subtitle="Register of measuring and test instruments with calibration status" />
 
       <ListCard
         list={list}
