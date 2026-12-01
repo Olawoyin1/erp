@@ -116,6 +116,7 @@ function UpdateInspectionModal({ receipt, onClose, onSaved }) {
                     <Input
                       type="number"
                       min="0"
+                      step="any"
                       value={qtyOf(line, index)}
                       onChange={(e) => setReceived((r) => ({ ...r, [index]: e.target.value }))}
                       error={Boolean(errors[`receivedItems.${index}`])}

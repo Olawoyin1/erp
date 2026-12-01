@@ -116,7 +116,7 @@ function LogReceiptModal({ lookups, onClose, onSaved }) {
             <Input value={form.material} onChange={(e) => set('material', e.target.value)} error={Boolean(errors.material)} />
           </Field>
           <Field label="Total quantity received" required error={errors.quantity}>
-            <Input value={form.quantity} inputMode="decimal" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
+            <Input value={form.quantity} type="number" min="0" step="any" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
           </Field>
         </TwoCol>
         <TwoCol>
@@ -143,8 +143,8 @@ function LogReceiptModal({ lookups, onClose, onSaved }) {
           {form.lines.map((line, i) => (
             <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 0.8fr 0.8fr 1.6fr auto', gap: 8, alignItems: 'start' }}>
               <Input value={line.description} onChange={(e) => setLine(i, { description: e.target.value })} placeholder="Description" />
-              <Input value={line.ordered} inputMode="decimal" onChange={(e) => setLine(i, { ordered: e.target.value })} placeholder="Ordered" />
-              <Input value={line.received} inputMode="decimal" onChange={(e) => setLine(i, { received: e.target.value })} placeholder="Received" />
+              <Input value={line.ordered} type="number" min="0" step="any" onChange={(e) => setLine(i, { ordered: e.target.value })} placeholder="Ordered" />
+              <Input value={line.received} type="number" min="0" step="any" onChange={(e) => setLine(i, { received: e.target.value })} placeholder="Received" />
               <Choice
                 value={line.itemId}
                 onChange={(v) => setLine(i, { itemId: v })}
@@ -237,7 +237,7 @@ function InspectionModal({ receipt, onClose, onSaved }) {
                   <td style={{ padding: '10px 14px' }}>{line.description}{line.itemId ? '' : <span style={{ color: '#94A3B8' }}> (not stocked)</span>}</td>
                   <td style={{ padding: '10px 14px', textAlign: 'center' }}>{line.orderedQty}</td>
                   <td style={{ padding: '6px 14px' }}>
-                    <Input value={line.receivedQty} inputMode="decimal" onChange={(e) => setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, receivedQty: e.target.value } : l)))} style={{ textAlign: 'center' }} />
+                    <Input value={line.receivedQty} type="number" min="0" step="any" onChange={(e) => setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, receivedQty: e.target.value } : l)))} style={{ textAlign: 'center' }} />
                   </td>
                 </tr>
               ))}

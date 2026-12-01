@@ -152,7 +152,7 @@ function RequisitionFormModal({ record, lookups, myEmployeeId, onClose, onSaved 
         </TwoCol>
         <TwoCol min={160}>
           <Field label="Quantity" required error={errors.quantity}>
-            <Input value={form.quantity} inputMode="decimal" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
+            <Input value={form.quantity} type="number" min="0" step="any" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
           </Field>
           <Field label="Unit" required error={errors.unit}>
             <Choice value={form.unit} onChange={(v) => set('unit', v)} options={UNITS} />

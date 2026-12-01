@@ -127,7 +127,7 @@ function EntryFormModal({ projectId, record, onClose, onSaved }) {
           <Field label="Logged by" help="Taken from your account."><Input value={editing ? refName(record.loggedBy, 'fullName') : me.name || '—'} disabled /></Field>
         </TwoCol>
         <TwoCol>
-          <Field label="Workforce" required error={errors.workforce}><Input value={form.workforce} inputMode="numeric" onChange={(e) => set('workforce', e.target.value.replace(/\D/g, ''))} error={Boolean(errors.workforce)} /></Field>
+          <Field label="Workforce" required error={errors.workforce}><Input value={form.workforce} type="number" min="0" step="1" onChange={(e) => set('workforce', e.target.value.replace(/\D/g, ''))} error={Boolean(errors.workforce)} /></Field>
           <Field label="Incident" required error={errors.incident}><Choice value={form.incident} onChange={(v) => set('incident', v)} options={YES_NO} /></Field>
         </TwoCol>
         <Field label="Work summary" required error={errors.workSummary}><Textarea rows={3} value={form.workSummary} onChange={(e) => set('workSummary', e.target.value)} error={Boolean(errors.workSummary)} /></Field>

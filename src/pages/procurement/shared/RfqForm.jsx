@@ -246,7 +246,7 @@ export default function RfqFormModal({ rfq, requisition, lookups, canIssue, onCl
                 {rowErrors[i]?.item && <span style={{ fontSize: '0.72rem', color: '#DC2626' }}>{rowErrors[i].item}</span>}
               </div>
               <div>
-                <Input value={line.quantity} inputMode="decimal" onChange={(e) => setLine(i, { quantity: e.target.value })} placeholder="Qty" error={Boolean(rowErrors[i]?.quantity)} />
+                <Input value={line.quantity} type="number" min="0" step="any" onChange={(e) => setLine(i, { quantity: e.target.value })} placeholder="Qty" error={Boolean(rowErrors[i]?.quantity)} />
                 {rowErrors[i]?.quantity && <span style={{ fontSize: '0.72rem', color: '#DC2626' }}>{rowErrors[i].quantity}</span>}
               </div>
               <Choice value={line.unit} onChange={(v) => setLine(i, { unit: v })} options={UNITS} />

@@ -121,12 +121,12 @@ function ItemFormModal({ item, lookups, onClose, onSaved }) {
             />
           </Field>
           <Field label="Reorder level" required error={errors.reorderLevel}>
-            <Input value={form.reorder} inputMode="decimal" onChange={(e) => set('reorder', e.target.value)} error={Boolean(errors.reorderLevel)} />
+            <Input value={form.reorder} type="number" min="0" step="any" onChange={(e) => set('reorder', e.target.value)} error={Boolean(errors.reorderLevel)} />
           </Field>
         </TwoCol>
         {!editing && (
           <Field label="Opening stock" error={errors.currentStock} help="Counts as the starting balance; it does not appear in the history.">
-            <Input value={form.stock} inputMode="decimal" onChange={(e) => set('stock', e.target.value)} error={Boolean(errors.currentStock)} />
+            <Input value={form.stock} type="number" min="0" step="any" onChange={(e) => set('stock', e.target.value)} error={Boolean(errors.currentStock)} />
           </Field>
         )}
         {!editing && (
@@ -193,7 +193,7 @@ function AdjustmentModal({ item, onClose, onSaved }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
           <Field label="Current stock"><Input value={item.currentStock} disabled /></Field>
           <Field label="New stock" required error={errors.newStock}>
-            <Input value={newStock} inputMode="decimal" onChange={(e) => setNewStock(e.target.value)} error={Boolean(errors.newStock)} />
+            <Input value={newStock} type="number" min="0" step="any" onChange={(e) => setNewStock(e.target.value)} error={Boolean(errors.newStock)} />
           </Field>
           <Field label="Unit"><Input value={item.unit} disabled /></Field>
         </div>

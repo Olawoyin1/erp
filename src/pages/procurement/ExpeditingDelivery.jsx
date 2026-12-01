@@ -131,7 +131,7 @@ function NewDeliveryModal({ lookups, onClose, onSaved }) {
         )}
         <TwoCol>
           <Field label="Quantity" required error={errors.quantity}>
-            <Input value={form.quantity} inputMode="decimal" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
+            <Input value={form.quantity} type="number" min="0" step="any" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
           </Field>
           <Field label="Expected delivery date" required error={errors.expectedDeliveryDate}>
             <DatePicker value={form.due} onChange={(e) => set('due', e.target.value)} error={Boolean(errors.expectedDeliveryDate)} />

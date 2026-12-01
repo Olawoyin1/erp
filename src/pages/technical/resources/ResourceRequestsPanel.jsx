@@ -142,7 +142,7 @@ function RequestFormModal({ record, fixedProjectId, onClose, onSaved }) {
             <Choice value={form.category} onChange={(v) => set('category', v)} options={RESOURCE_CATEGORIES} />
           </Field>
           <Field label="Quantity" required error={errors.quantity}>
-            <Input value={form.quantity} inputMode="numeric" onChange={(e) => set('quantity', e.target.value.replace(/\D/g, ''))} placeholder="0" error={Boolean(errors.quantity)} />
+            <Input value={form.quantity} type="number" min="1" step="1" onChange={(e) => set('quantity', e.target.value.replace(/\D/g, ''))} placeholder="0" error={Boolean(errors.quantity)} />
           </Field>
           <Field label="Unit" required error={errors.unit}>
             <Choice value={form.unit} onChange={(v) => set('unit', v)} options={RESOURCE_UNITS} />

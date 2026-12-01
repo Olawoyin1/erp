@@ -130,7 +130,7 @@ function NewMovementModal({ lookups, onClose, onSaved }) {
         </TwoCol>
         <TwoCol min={160}>
           <Field label="Quantity" required error={errors.quantity}>
-            <Input value={form.quantity} inputMode="decimal" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
+            <Input value={form.quantity} type="number" min="0" step="any" onChange={(e) => set('quantity', e.target.value)} error={Boolean(errors.quantity)} />
           </Field>
           <Field label="Unit"><Input value={item?.unit || ''} placeholder="From the item" disabled /></Field>
           <Field label="Movement date" error={errors.movementDate}>
