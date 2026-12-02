@@ -6,6 +6,7 @@ import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
 import Modal from '../../../components/ui/Modal';
+import RowMenu from '../../../components/ui/RowMenu';
 import Toast, { useToast } from '../../../components/ui/Toast';
 import { FormField, Input, Select } from '../../../components/ui/FormField';
 import AddEmployeeModal from './AddEmployeeModal';
@@ -77,33 +78,7 @@ function FilterDrawer({ onClose, value, departments, departmentsError, onApply }
 }
 
 // ─── Row Menu ─────────────────────────────────────────────────────────────────
-function RowMenu({ items }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef();
-
-  useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
-  }, []);
-
-  if (!items.length) return <div style={{ width: 24 }} />;
-  return (
-    <div style={{ position: 'relative' }} ref={ref}>
-      <button className="icon-btn" onClick={() => setOpen((v) => !v)}><FiMoreVertical size={16} /></button>
-      {open && (
-        <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, backgroundColor: '#FFFFFF', borderRadius: 8, boxShadow: '0 10px 25px rgba(0,0,0,0.12)', border: '1px solid #E2E8F0', padding: '6px 0', zIndex: 50, width: 200 }}>
-          {items.map(({ label, icon, action, color }) => (
-            <div key={label} onClick={() => { action(); setOpen(false); }} className="menu-item-hover"
-              style={{ padding: '8px 14px', fontSize: '0.813rem', color, display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-              {icon} {label}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+// RowMenu is the shared portaled kebab-menu (components/ui/RowMenu) — imported above.
 
 function SkeletonRow() {
   return (

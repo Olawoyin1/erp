@@ -38,6 +38,11 @@ export default function RowMenu({ items = [] }) {
 
   if (!items.length) return <div style={{ width: 28, height: 28, flexShrink: 0 }} />;
 
+  const run = (item) => {
+    if (item.action) item.action();
+    else if (item.onClick) item.onClick();
+  };
+
   return (
     <div style={{ position: 'relative', display: 'inline-block' }} ref={ref}>
       <button
@@ -55,22 +60,25 @@ export default function RowMenu({ items = [] }) {
           boxShadow: '0 10px 25px rgba(0,0,0,0.12)', border: '1px solid #E2E8F0',
           padding: '6px 0', zIndex: 9999, minWidth: '170px',
         }}>
-          {items.map((item, i) => (
-            <div
-              key={i}
-              onClick={(e) => { e.stopPropagation(); item.action(); setOpen(false); }}
-              className="menu-item-hover"
-              style={{
-                padding: '8px 14px', fontSize: '13px',
-                color: item.color || '#334155',
-                display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer',
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = '#F8FAFC'}
-              onMouseLeave={e => e.currentTarget.style.background = 'none'}
-            >
-              {item.icon}{item.label}
-            </div>
-          ))}
+          {items.map((item, i) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={i}
+                onClick={(e) => { e.stopPropagation(); run(item); setOpen(false); }}
+                className="menu-item-hover"
+                style={{
+                  padding: '8px 14px', fontSize: '13px',
+                  color: item.color || '#334155',
+                  display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer',
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = '#F8FAFC'}
+                onMouseLeave={e => e.currentTarget.style.background = 'none'}
+              >
+                {typeof Icon === 'function' ? <Icon size={14} /> : Icon}{item.label}
+              </div>
+            );
+          })}
         </div>,
         document.body
       )}

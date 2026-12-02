@@ -1,35 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
-import { FiMoreVertical, FiSearch, FiAlertCircle } from 'react-icons/fi';
+import { FiSearch, FiAlertCircle } from 'react-icons/fi';
 import { Input } from '../../../components/ui/FormField';
+import SharedRowMenu from '../../../components/ui/RowMenu';
 import { STATUS_PILL } from './payrollUtils';
 
+/** Kebab-menu for payroll tables — delegates to the shared portaled RowMenu. */
 export function RowMenu({ options }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
-  }, []);
-  if (!options?.length) return <div style={{ width: 24 }} />;
-  return (
-    <div style={{ position: 'relative' }} ref={ref}>
-      <button className="icon-btn" onClick={() => setOpen((v) => !v)}><FiMoreVertical size={16} /></button>
-      {open && (
-        <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, backgroundColor: '#fff', borderRadius: 8, boxShadow: '0 10px 25px rgba(0,0,0,0.12)', border: '1px solid #E2E8F0', padding: '6px 0', zIndex: 50, width: 230 }}>
-          {options.map((opt) => {
-            const Icon = opt.icon;
-            return (
-              <div key={opt.label} className="menu-item-hover" onClick={() => { opt.onClick(); setOpen(false); }}
-                style={{ padding: '8px 14px', fontSize: '0.813rem', color: opt.color || '#334155', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                <Icon size={13} /> {opt.label}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+  const items = (options || []).map((o) => ({ label: o.label, icon: o.icon, color: o.color, onClick: o.onClick }));
+  return <SharedRowMenu items={items} />;
 }
 
 export function SearchBox({ value, onChange, placeholder }) {

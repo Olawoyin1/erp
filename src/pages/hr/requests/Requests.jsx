@@ -11,6 +11,7 @@ import { Input, FormField, Select, Textarea, DatePicker, FileUpload } from '../.
 import Toast, { useToast } from '../../../components/ui/Toast';
 import Drawer from '../../../components/ui/Drawer';
 import Modal from '../../../components/ui/Modal';
+import SharedRowMenu from '../../../components/ui/RowMenu';
 import { requestService, employeeService } from '../../../services/hr.service';
 import { apiError, titleCase, formatDate } from '../../../services/apiHelpers';
 import { usePermissions } from '../../../hooks/usePermission';
@@ -474,50 +475,13 @@ function FilterDrawer({ isOpen, onClose, value, onApply }) {
 
 // ─── Row menu ─────────────────────────────────────────────────────────────────
 function RowMenu({ items, onAction, row }) {
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  const btnRef = useRef();
-  const menuRef = useRef();
-  useEffect(() => {
-    const h = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target) &&
-          btnRef.current && !btnRef.current.contains(e.target)) setOpen(false);
-    };
-    const close = () => setOpen(false);
-    document.addEventListener('mousedown', h);
-    window.addEventListener('scroll', close, true);
-    return () => { document.removeEventListener('mousedown', h); window.removeEventListener('scroll', close, true); };
-  }, []);
-  if (!items.length) return <div style={{ width: 24 }} />;
-  const toggle = () => {
-    if (!open && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setPos({ top: rect.top + 4, left: rect.left - 190 });
-    }
-    setOpen((v) => !v);
-  };
-  return (
-    <>
-      <button ref={btnRef} className="icon-btn" onClick={toggle}><FiMoreVertical size={16} /></button>
-      {open && (
-        <div ref={menuRef} style={{ position: 'fixed', top: pos.top, left: pos.left, backgroundColor: '#fff',
-          borderRadius: 8, boxShadow: '0 10px 25px rgba(0,0,0,0.12)', border: '1px solid #E2E8F0',
-          padding: '6px 0', zIndex: 1200, width: 190 }}>
-          {items.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.action} onClick={() => { onAction(item.action, row); setOpen(false); }}
-                className="menu-item-hover"
-                style={{ padding: '8px 14px', fontSize: '0.813rem', color: item.color,
-                  display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-                <Icon size={13} /> {item.label}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </>
-  );
+  const mapped = (items || []).map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    color: item.color,
+    action: () => onAction(item.action, row),
+  }));
+  return <SharedRowMenu items={mapped} />;
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────

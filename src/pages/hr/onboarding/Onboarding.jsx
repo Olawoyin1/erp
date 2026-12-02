@@ -6,6 +6,7 @@ import { FiRefreshCw,
   FiCheck, FiX, FiUser, FiAlertTriangle, FiCheckCircle, FiFileText, FiUpload, FiUserPlus,
 } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
+import RowMenu from '../../../components/ui/RowMenu';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
 import { Input, FormField, Select } from '../../../components/ui/FormField';
@@ -56,34 +57,6 @@ function StatusPill({ status }) {
     <span style={{ padding: '3px 10px', borderRadius: 20, fontSize: '0.75rem', fontWeight: 600, backgroundColor: s.bg, color: s.color, border: `1px solid ${s.border}`, whiteSpace: 'nowrap' }}>
       {s.label}
     </span>
-  );
-}
-
-function RowMenu({ items }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef();
-  useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
-  }, []);
-
-  if (!items.length) return <div style={{ width: 28 }} />;
-
-  return (
-    <div style={{ position: 'relative' }} ref={ref}>
-      <button className="icon-btn" onClick={() => setOpen((v) => !v)}><FiMoreVertical size={16} /></button>
-      {open && (
-        <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 4, backgroundColor: '#FFFFFF', borderRadius: 8, boxShadow: '0 10px 25px rgba(0,0,0,0.12)', border: '1px solid #E2E8F0', padding: '6px 0', zIndex: 50, width: 210, whiteSpace: 'nowrap' }}>
-          {items.map((item) => (
-            <div key={item.label} onClick={() => { item.onClick(); setOpen(false); }} className="menu-item-hover"
-              style={{ padding: '8px 14px', fontSize: '0.813rem', color: '#334155', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-              {item.icon} {item.label}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 

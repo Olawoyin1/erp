@@ -233,7 +233,7 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 6, whiteSpace: 'nowrap' }}>
             <button className="icon-btn" title="View Task" onClick={() => setDetailId(row._id)}><FiEye size={15} /></button>
-            {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
+            <RowMenu items={items} />
           </div>
         );
       },

@@ -8,6 +8,7 @@ import { FiRefreshCw,
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
+import RowMenu from '../../../components/ui/RowMenu';
 import Toast, { useToast } from '../../../components/ui/Toast';
 import { FormField, Input, Select, Textarea, DatePicker } from '../../../components/ui/FormField';
 import {
@@ -70,37 +71,16 @@ function StatCard({ label, value, sub, icon: Icon, iconBg, iconColor }) {
 const ACTION_ICONS = { edit: FiEdit2, hold: FiPauseCircle, active: FiPlayCircle, complete: FiCheck, download: FiDownload };
 
 function RowActionsMenu({ actions, onAction }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', h);
-    return () => document.removeEventListener('mousedown', h);
-  }, []);
-  if (!actions?.length) return null;
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-        style={{ width: 28, height: 28, borderRadius: 6, border: 'none', backgroundColor: 'transparent', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-        <FiMoreVertical size={15} />
-      </button>
-      {open && (
-        <div style={{ position: 'absolute', right: 0, top: 34, zIndex: 1200, backgroundColor: '#FFFFFF', borderRadius: 10, border: '1px solid #E2E8F0', boxShadow: '0 10px 25px -5px rgba(15,23,42,0.12)', minWidth: 200, padding: 6 }}>
-          {actions.map((act) => {
-            const Icon = ACTION_ICONS[act.icon];
-            return (
-              <button key={act.action} type="button" className="menu-item-hover"
-                onClick={(e) => { e.stopPropagation(); setOpen(false); onAction(act.action); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '9px 12px', borderRadius: 6, border: 'none', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 500, color: act.icon === 'active' || act.icon === 'complete' ? '#059669' : '#1E293B', fontFamily: 'var(--font)', textAlign: 'left' }}>
-                {Icon && <Icon size={14} />}
-                {act.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+  const items = (actions || []).map((act) => {
+    const Icon = ACTION_ICONS[act.icon];
+    return {
+      label: act.label,
+      icon: Icon || undefined,
+      color: (act.icon === 'active' || act.icon === 'complete') ? '#059669' : undefined,
+      action: () => onAction(act.action),
+    };
+  });
+  return <RowMenu items={items} />;
 }
 
 // ─── View ─────────────────────────────────────────────────────────────────────

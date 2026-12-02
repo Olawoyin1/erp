@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiRefreshCw, FiSearch, FiFilter, FiDownload, FiPlus, FiEye, FiMoreVertical, FiCheck, FiX, FiCalendar } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
+import RowMenu from '../../../components/ui/RowMenu';
 import Pagination from '../../../components/ui/Pagination';
 import Modal from '../../../components/ui/Modal';
 import Drawer from '../../../components/ui/Drawer';
@@ -97,28 +98,7 @@ function DeclineModal({ leave, onClose, onConfirm }) {
   );
 }
 
-function RowMenu({ items }) {
-  const [open, setOpen] = useState(false);
-  if (!items.length) return <div style={{ width: 28 }} />;
-  return (
-    <div style={{ position: 'relative' }}>
-      <button className="icon-btn" onClick={(e) => { e.stopPropagation(); setOpen((p) => !p); }}><FiMoreVertical size={16} /></button>
-      {open && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, zIndex: 900 }} onClick={() => setOpen(false)} />
-          <div style={{ position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 950, backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, boxShadow: '0 10px 25px -5px rgba(15,23,42,0.12)', padding: 4, minWidth: 140 }}>
-            {items.map((item) => (
-              <button key={item.label} className="menu-item-hover" onClick={() => { setOpen(false); item.onClick(); }}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 10px', fontSize: '0.82rem', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer', color: item.color, borderRadius: 6, textAlign: 'left' }}>
-                {item.icon} {item.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+// RowMenu is the shared portaled kebab-menu (components/ui/RowMenu) — imported at the top.
 
 export default function LeaveManagement() {
   const dispatch = useDispatch();

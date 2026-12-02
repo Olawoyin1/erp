@@ -59,7 +59,7 @@ export function RowActionsMenu({ actions, onAction }) {
     const reposition = () => {
       if (!btnRef.current) return;
       const rect = btnRef.current.getBoundingClientRect();
-      setMenuPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+      setMenuPos({ top: rect.top + 4, right: window.innerWidth - rect.left + 6 });
     };
     window.addEventListener('scroll', reposition, true);
     window.addEventListener('resize', reposition);
@@ -75,7 +75,7 @@ export function RowActionsMenu({ actions, onAction }) {
     e.stopPropagation();
     if (!open && btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
-      setMenuPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+      setMenuPos({ top: rect.top + 4, right: window.innerWidth - rect.left + 6 });
     }
     setOpen((v) => !v);
   };

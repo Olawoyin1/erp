@@ -5,6 +5,7 @@ import { FiRefreshCw,
   FiFileText, FiUsers, FiBookOpen, FiAlertCircle,
 } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
+import SharedRowMenu from '../../../components/ui/RowMenu';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
 import Modal from '../../../components/ui/Modal';
@@ -29,56 +30,13 @@ const STATUS_FILTERS = [{ value: '', label: 'All statuses' }, ...Object.entries(
 const timeInput = { width: '100%', padding: '10px 14px', border: '1px solid #E2E8F0', borderRadius: 6, fontSize: '0.85rem', outline: 'none', backgroundColor: '#F8FAFC', boxSizing: 'border-box' };
 
 function RowMenu({ options }) {
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  const btnRef = useRef(null);
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    const h = (e) => {
-      if (
-        menuRef.current && !menuRef.current.contains(e.target) &&
-        btnRef.current && !btnRef.current.contains(e.target)
-      ) setOpen(false);
-    };
-    const close = () => setOpen(false);
-    document.addEventListener('mousedown', h);
-    window.addEventListener('scroll', close, true);
-    return () => {
-      document.removeEventListener('mousedown', h);
-      window.removeEventListener('scroll', close, true);
-    };
-  }, []);
-
-  if (!options?.length) return <div style={{ width: 24 }} />;
-
-  const toggle = (e) => {
-    e.stopPropagation();
-    if (!open && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setPos({ top: rect.top + 4, left: rect.left - 190 });
-    }
-    setOpen((v) => !v);
-  };
-
-  return (
-    <>
-      <button ref={btnRef} onClick={toggle} className="icon-btn"><FiMoreVertical size={18} /></button>
-      {open && (
-        <div ref={menuRef} style={{ position: 'fixed', top: pos.top, left: pos.left, zIndex: 1200, backgroundColor: '#fff', border: '1px solid #E2E8F0', boxShadow: '0 10px 25px rgba(0,0,0,0.12)', borderRadius: 8, padding: 4, minWidth: 190 }}>
-          {options.map((opt) => {
-            const Icon = opt.icon;
-            return (
-              <div key={opt.label} className="menu-item-hover" onClick={(e) => { e.stopPropagation(); opt.onClick(); setOpen(false); }}
-                style={{ padding: '8px 12px', fontSize: '0.875rem', color: opt.color || '#334155', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', borderRadius: 4 }}>
-                <Icon size={14} /> {opt.label}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </>
-  );
+  const items = (options || []).map((opt) => ({
+    label: opt.label,
+    icon: opt.icon,
+    color: opt.color,
+    action: opt.onClick,
+  }));
+  return <SharedRowMenu items={items} />;
 }
 
 // ─── Schedule / edit ──────────────────────────────────────────────────────────
