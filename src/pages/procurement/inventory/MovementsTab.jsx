@@ -262,6 +262,7 @@ export default function MovementsTab({ list, selection, exporter, lookups, showT
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search by movement no, item name..."

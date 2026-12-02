@@ -312,6 +312,7 @@ export default function TimesheetsTab({ project, refreshKey, showToast, onChange
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search employee, activity..."

@@ -300,6 +300,7 @@ export default function MaterialsInspection() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search MRN No, Vendor..."

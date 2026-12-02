@@ -554,6 +554,7 @@ export default function PurchaseOrders() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search PO No, Vendor ..."

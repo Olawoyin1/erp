@@ -214,6 +214,7 @@ export default function InspectionsTab({ project, refreshKey, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search..."

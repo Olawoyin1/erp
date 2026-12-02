@@ -280,7 +280,8 @@ function AccountsTab({ perms, onChanged, showToast, refreshKey }) {
 
   return (
     <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-      <ListToolbar search={list.searchText} onSearch={list.onSearch} placeholder="Search account code, name, category…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
+      <ListToolbar
+            onRefresh={list.reload} search={list.searchText} onSearch={list.onSearch} placeholder="Search account code, name, category…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
         {perms.accountCreate && <SecondaryButton icon={<FiUpload size={14} />} onClick={() => setImportOpen(true)}>Import</SecondaryButton>}
         {perms.accountCreate && <PrimaryButton icon={<FiPlus size={14} />} onClick={() => setFormFor('new')}>New Account</PrimaryButton>}
       </ListToolbar>
@@ -744,7 +745,8 @@ function JournalsTab({ perms, onChanged, showToast, refreshKey }) {
 
   return (
     <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-      <ListToolbar search={list.searchText} onSearch={list.onSearch} placeholder="Search journal ID, narration, entity…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
+      <ListToolbar
+            onRefresh={list.reload} search={list.searchText} onSearch={list.onSearch} placeholder="Search journal ID, narration, entity…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
         {perms.create && <PrimaryButton icon={<FiPlus size={14} />} onClick={() => setFormFor('new')}>New Journal Entry</PrimaryButton>}
       </ListToolbar>
       <DataState loading={list.loading && list.items.length === 0} error={list.error} empty={!list.loading && list.items.length === 0} emptyText="No journal entries found." onRetry={list.reload}>

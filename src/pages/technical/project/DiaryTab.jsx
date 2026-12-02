@@ -303,6 +303,7 @@ export default function DiaryTab({ project, refreshKey, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search entry ID, location, logger..."

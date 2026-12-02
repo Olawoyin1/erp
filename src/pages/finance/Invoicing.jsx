@@ -368,6 +368,7 @@ export default function Invoicing() {
 
       <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
         <ListToolbar
+            onRefresh={reload}
           search={searchText}
           onSearch={(v) => { setSearchText(v); setPage(1); }}
           placeholder="Search invoice ID, client, project…"

@@ -353,6 +353,7 @@ export default function GoodsReceiptsTab({ list, selection, exporter, lookups, s
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search GRN No, Vendor ..."
@@ -362,7 +363,7 @@ export default function GoodsReceiptsTab({ list, selection, exporter, lookups, s
             exporting={exporter.exporting}
             selectedCount={exporter.selectedCount}
           >
-            {canCreate && <PrimaryButton icon={<FiPlus size={16} />} onClick={() => setLogOpen(true)}>Log Goods Receipt</PrimaryButton>}
+            {/* canCreate && <PrimaryButton icon={<FiPlus size={16} />} onClick={() => setLogOpen(true)}>Log Goods Receipt</PrimaryButton> */}
           </ListToolbar>
         )}
       />

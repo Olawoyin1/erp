@@ -275,6 +275,7 @@ export default function ContactsTab({ showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search contact, organisation, type..."

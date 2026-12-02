@@ -489,6 +489,7 @@ export default function FixedAssetsTab({ lookups, me, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search by tag, name, custodian..."

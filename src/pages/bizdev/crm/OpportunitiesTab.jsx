@@ -468,6 +468,7 @@ export default function OpportunitiesTab({ notify, initialNewForClient = '', onV
 
   const toolbar = (
     <ListToolbar
+            onRefresh={list.reload}
       search={list.searchText}
       onSearch={list.onSearch}
       placeholder="Search opportunities..."

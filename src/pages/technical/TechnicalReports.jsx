@@ -113,7 +113,8 @@ export default function TechnicalReports() {
       </div>
 
       <div className="card" style={{ padding: 0, borderRadius: 12 }}>
-        <ListToolbar search={searchText} onSearch={setSearchText} placeholder="Search project, client...">
+        <ListToolbar
+            onRefresh={list.reload} search={searchText} onSearch={setSearchText} placeholder="Search project, client...">
           <div style={{ width: 200 }}>
             <Choice value={status} onChange={setStatus} placeholder="All statuses" options={[{ value: '', label: 'All statuses' }, ...PROJECT_STATUS_OPTIONS]} />
           </div>

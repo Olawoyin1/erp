@@ -357,6 +357,7 @@ export default function ExpeditingDelivery() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search Delivery Ref, PO No, Vendor ..."
@@ -366,7 +367,7 @@ export default function ExpeditingDelivery() {
             exporting={exporter.exporting}
             selectedCount={exporter.selectedCount}
           >
-            {canCreate && <PrimaryButton icon={<FiPlus size={16} />} onClick={() => setNewOpen(true)}>New Delivery</PrimaryButton>}
+            {/* canCreate && <PrimaryButton icon={<FiPlus size={16} />} onClick={() => setNewOpen(true)}>New Delivery</PrimaryButton> */}
           </ListToolbar>
         )}
       />

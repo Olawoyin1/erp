@@ -493,6 +493,7 @@ export default function VendorManagement() {
           selection={preqSelection}
           toolbar={(
             <ListToolbar
+            onRefresh={refresh}
               search={preq.searchText}
               onSearch={preq.onSearch}
               placeholder="Search by Preq. ID, vendor, RC number ..."
@@ -516,6 +517,7 @@ export default function VendorManagement() {
           selection={avlSelection}
           toolbar={(
             <ListToolbar
+            onRefresh={refresh}
               search={avl.searchText}
               onSearch={avl.onSearch}
               placeholder="Search by Vendor ID, name ..."

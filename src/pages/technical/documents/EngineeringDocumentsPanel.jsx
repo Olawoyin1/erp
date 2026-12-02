@@ -368,6 +368,7 @@ export default function EngineeringDocumentsPanel({ projectId, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search by Doc title, Category..."

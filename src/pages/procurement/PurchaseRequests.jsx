@@ -379,6 +379,7 @@ export default function PurchaseRequests() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search Requisition ID, Department ..."

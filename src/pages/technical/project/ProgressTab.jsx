@@ -382,6 +382,7 @@ export default function ProgressTab({ project, refreshKey, showToast, onChanged 
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search Log ID, Type..."

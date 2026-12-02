@@ -320,6 +320,7 @@ export default function WbsTab({ project, showToast, onChanged }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search activities..."

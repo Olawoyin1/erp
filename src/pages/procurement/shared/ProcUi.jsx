@@ -131,7 +131,7 @@ export function SecondaryButton({ children, icon, onClick, disabled, type = 'but
   );
 }
 
-export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCount = 0, onExport, exporting, selectedCount = 0, children }) {
+export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCount = 0, onExport, exporting, selectedCount = 0, onRefresh, children }) {
   return (
     <div className="table-toolbar" style={{ padding: '16px 24px' }}>
       <div style={{ position: 'relative', width: 320, maxWidth: '100%' }}>
@@ -139,6 +139,11 @@ export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCou
         <Input value={search} onChange={(e) => onSearch(e.target.value)} placeholder={placeholder} style={{ paddingLeft: 36 }} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        {onRefresh && (
+          <SecondaryButton onClick={onRefresh} icon={<FiRefreshCw size={15} />}>
+            Refresh
+          </SecondaryButton>
+        )}
         {onFilter && (
           <SecondaryButton onClick={onFilter} icon={<FiFilter size={15} />}>
             Filter{filterCount > 0 ? ` (${filterCount})` : ''}

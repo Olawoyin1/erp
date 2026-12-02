@@ -338,7 +338,8 @@ export default function BudgetingForecasting() {
       <StatTiles tiles={tiles} loading={list.statsLoading && list.stats.length === 0} error={Boolean(list.statsError)} />
 
       <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-        <ListToolbar search={list.searchText} onSearch={list.onSearch} placeholder="Search budget ID, project, period…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
+        <ListToolbar
+            onRefresh={list.reload} search={list.searchText} onSearch={list.onSearch} placeholder="Search budget ID, project, period…" onFilter={() => setFilterOpen(true)} filterCount={countFilters(list.filters)} onExport={exportList} exporting={exporting}>
           {perms.create && <PrimaryButton icon={<FiPlus size={14} />} onClick={() => setFormFor('new')}>Create Budget</PrimaryButton>}
         </ListToolbar>
         <DataState loading={list.loading && list.items.length === 0} error={list.error} empty={!list.loading && list.items.length === 0} emptyText="No budgets found." onRetry={list.reload}>

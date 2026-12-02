@@ -318,6 +318,7 @@ export default function SuppliesTab({ lookups, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search by code, name..."

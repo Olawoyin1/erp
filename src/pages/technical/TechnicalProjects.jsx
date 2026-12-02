@@ -115,6 +115,7 @@ export default function TechnicalProjects() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search Project ID, Project name..."

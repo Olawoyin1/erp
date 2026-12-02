@@ -353,6 +353,7 @@ export default function TendersTab({ notify, openId = '' }) {
         emptyText="No tenders found."
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search tenders..."

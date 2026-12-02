@@ -603,6 +603,7 @@ export default function AdministrativeRequests({ module: moduleName = '' }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search by id, request..."

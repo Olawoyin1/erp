@@ -493,6 +493,7 @@ export default function AuditManagement() {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search Audit ID, Type ..."

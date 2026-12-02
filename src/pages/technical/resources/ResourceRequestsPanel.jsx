@@ -370,6 +370,7 @@ export default function ResourceRequestsPanel({ projectId, showToast }) {
         selection={selection}
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder={projectId ? 'Search request, requester...' : 'Search Project ID, Project name...'}

@@ -315,6 +315,7 @@ export default function RfqsTab({ notify }) {
         emptyText="No RFQs found."
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search RFQs..."

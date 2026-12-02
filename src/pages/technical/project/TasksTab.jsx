@@ -292,6 +292,7 @@ export default function TasksTab({ project, showToast }) {
           selection={selection}
           toolbar={(
             <ListToolbar
+            onRefresh={list.reload}
               search={list.searchText}
               onSearch={list.onSearch}
               placeholder="Search tasks..."
@@ -309,6 +310,7 @@ export default function TasksTab({ project, showToast }) {
       ) : (
         <div className="card" style={{ padding: 0, borderRadius: 12 }}>
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search tasks..."

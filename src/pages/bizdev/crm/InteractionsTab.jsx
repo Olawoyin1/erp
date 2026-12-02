@@ -260,6 +260,7 @@ export default function InteractionsTab({ notify, initialClientId = '' }) {
         emptyText="No interactions found."
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search interactions..."

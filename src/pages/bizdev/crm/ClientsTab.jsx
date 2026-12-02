@@ -327,6 +327,7 @@ export default function ClientsTab({ notify, onNewOpportunity }) {
         emptyText="No clients found."
         toolbar={(
           <ListToolbar
+            onRefresh={list.reload}
             search={list.searchText}
             onSearch={list.onSearch}
             placeholder="Search clients..."
