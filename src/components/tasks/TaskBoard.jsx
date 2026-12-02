@@ -7,6 +7,8 @@ const COLUMN_TINT = { todo: '#F1F5F9', in_progress: '#EFF6FF', done: '#DCFCE7' }
 export default function TaskBoard({ board, loading, canMove, onOpen, onMove }) {
   const [dragging, setDragging] = useState(null);
   const [over, setOver] = useState(null);
+  // `canMove` is either a flag or a per-task rule.
+  const mayMove = (task) => (typeof canMove === 'function' ? canMove(task) : canMove);
 
   const drop = (status) => {
     if (dragging && dragging.status !== status) onMove(dragging, status);
@@ -41,11 +43,11 @@ export default function TaskBoard({ board, loading, canMove, onOpen, onMove }) {
               return (
                 <div
                   key={task._id}
-                  draggable={canMove}
+                  draggable={mayMove(task)}
                   onDragStart={() => setDragging(task)}
                   onDragEnd={() => { setDragging(null); setOver(null); }}
                   onClick={() => onOpen(task)}
-                  style={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, cursor: canMove ? (dragging?._id === task._id ? 'grabbing' : 'grab') : 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}
+                  style={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, padding: 12, cursor: mayMove(task) ? (dragging?._id === task._id ? 'grabbing' : 'grab') : 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600 }}>{task.taskNo}</span>
