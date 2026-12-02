@@ -33,7 +33,7 @@ import Avatar from '../Avatar';
 import { usePermission } from '../../../hooks/usePermission';
 import { saveBlob, blobErrorMessage } from '../hrUtils';
 
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiUpload, FiPlus,
   FiEye, FiMoreVertical, FiEdit2, FiUser, FiX, FiCheck, FiRotateCcw,
 } from 'react-icons/fi';
@@ -391,6 +391,7 @@ export default function EmployeeList() {
             </div>
           </div>
           <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
             <button className="btn btn-secondary" onClick={() => setFilterOpen(true)}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
               <FiFilter size={14} /> Filter{filterCount ? ` (${filterCount})` : ''}

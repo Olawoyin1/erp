@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiUpload, FiPlus, FiEye, FiMoreVertical, FiCheck, FiEdit2,
   FiPauseCircle, FiPlayCircle, FiUsers, FiActivity, FiClock, FiBarChart2, FiFileText, FiAlertCircle,
 } from 'react-icons/fi';
@@ -506,6 +506,7 @@ export default function Deployment() {
             <FiSearch size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
           </div>
           <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={reload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
             <button className="btn btn-secondary" onClick={() => setFilterOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
               <FiFilter size={14} /> Filter{status ? ' (1)' : ''}
             </button>

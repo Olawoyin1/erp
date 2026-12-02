@@ -344,9 +344,7 @@ export default function ExpeditingDelivery() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Expediting & Delivery" subtitle="Track vendor fulfilment, shipment progress, and scheduled deliveries to ensure materials arrive on time">
-        {(canCreate || canUpdate) && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Expediting & Delivery" subtitle="Track vendor fulfilment, shipment progress, and scheduled deliveries to ensure materials arrive on time" />
 
       <StatTiles tiles={tiles} loading={list.statsLoading && !list.stats.length} error={Boolean(list.statsError)} />
 
@@ -398,7 +396,7 @@ export default function ExpeditingDelivery() {
           tab={viewTab}
           onTab={setViewTab}
           canUpdate={canUpdate}
-          onUpdate={setStatusFor}
+          onUpdate={(record) => { setViewId(null); setStatusFor(record); }}
           onClose={() => setViewId(null)}
         />
       )}

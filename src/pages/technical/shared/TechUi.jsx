@@ -55,9 +55,11 @@ export function ProgressBar({ value, color = '#1D4ED8', width = 80 }) {
 /** Row actions: the eye (view) button plus the kebab menu when the row has any actions. */
 export function RowActions({ onView, items }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
       {onView && <button type="button" className="icon-btn" title="View" onClick={onView}><FiEye size={15} /></button>}
-      {items.length > 0 ? <RowMenu items={items} /> : <span style={{ width: 24 }} />}
+      <div style={{ width: 28, flexShrink: 0 }}>
+        {items.length > 0 && <RowMenu items={items} />}
+      </div>
     </div>
   );
 }

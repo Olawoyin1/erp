@@ -107,7 +107,7 @@ export function TabBar({ tabs, active, onChange }) {
   );
 }
 
-export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCount = 0, onExport, exporting, children }) {
+export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCount = 0, onExport, exporting, onRefresh, children }) {
   return (
     <div className="table-toolbar">
       <div className="table-toolbar-search">
@@ -115,6 +115,11 @@ export function ListToolbar({ search, onSearch, placeholder, onFilter, filterCou
         <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
       </div>
       <div className="table-toolbar-actions">
+        {onRefresh && (
+          <button type="button" className="btn btn-secondary" onClick={onRefresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
+            <FiRefreshCw size={14} /> Refresh
+          </button>
+        )}
         {onFilter && (
           <button type="button" className="btn btn-secondary" onClick={onFilter} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
             <FiFilter size={14} /> Filter{filterCount > 0 ? ` (${filterCount})` : ''}

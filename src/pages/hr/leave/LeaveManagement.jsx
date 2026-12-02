@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiSearch, FiFilter, FiDownload, FiPlus, FiEye, FiMoreVertical, FiCheck, FiX, FiCalendar } from 'react-icons/fi';
+import { FiRefreshCw, FiSearch, FiFilter, FiDownload, FiPlus, FiEye, FiMoreVertical, FiCheck, FiX, FiCalendar } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Modal from '../../../components/ui/Modal';
@@ -293,6 +293,7 @@ export default function LeaveManagement() {
             <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
           </div>
           <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={reload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
             {canSeeHolidays && (
               <button className="btn btn-secondary" onClick={() => setHolidaysOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
                 <FiCalendar size={14} /> Public Holidays

@@ -84,21 +84,26 @@ export function StatTiles({ tiles, loading, error }) {
 
 export function TabBar({ tabs, active, onChange }) {
   return (
-    <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E2E8F0', flexWrap: 'wrap' }}>
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          onClick={() => onChange(tab.id)}
-          style={{
-            padding: '10px 22px', fontSize: '0.875rem', fontWeight: 600, border: 'none', background: 'none', cursor: 'pointer',
-            borderBottom: active === tab.id ? '2.5px solid #1E3A8A' : '2.5px solid transparent',
-            color: active === tab.id ? '#1E3A8A' : '#64748B', fontFamily: 'var(--font)',
-          }}
-        >
-          {tab.label}
-        </button>
-      ))}
+    <div style={{ position: 'relative' }}>
+      <div className="no-scrollbar" style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E2E8F0', overflowX: 'auto' }}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onChange(tab.id)}
+            style={{
+              padding: '10px 22px', fontSize: '0.875rem', fontWeight: 600, border: 'none', background: 'none', cursor: 'pointer',
+              borderBottom: active === tab.id ? '2.5px solid #1E3A8A' : '2.5px solid transparent',
+              color: active === tab.id ? '#1E3A8A' : '#64748B', fontFamily: 'var(--font)',
+              whiteSpace: 'nowrap', flexShrink: 0,
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {/* Right fade — signals more tabs when the list overflows */}
+      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 1, width: 48, background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.95))', pointerEvents: 'none' }} />
     </div>
   );
 }

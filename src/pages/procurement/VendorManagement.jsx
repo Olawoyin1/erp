@@ -477,9 +477,7 @@ export default function VendorManagement() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Vendor Management" subtitle="Manage vendor prequalification and approved supplier records">
-        {(canCreate || canUpdatePreq || canUpdateVendor) && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Vendor Management" subtitle="Manage vendor prequalification and approved supplier records" />
 
       <StatTiles tiles={tiles} loading={(preq.statsLoading || avl.statsLoading) && !preq.stats.length && !avl.stats.length} error={Boolean(preq.statsError && avl.statsError)} />
 

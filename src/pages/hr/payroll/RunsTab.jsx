@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiPlus, FiEye, FiCheckCircle, FiXCircle, FiDownload, FiFilter } from 'react-icons/fi';
+import { FiRefreshCw, FiPlus, FiEye, FiCheckCircle, FiXCircle, FiDownload, FiFilter } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
@@ -270,6 +270,7 @@ export default function RunsTab({ showToast, onChanged }) {
       <div className="table-toolbar">
         <SearchBox value={list.search} onChange={list.setSearch} placeholder="Search payroll name or id…" />
         <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" style={ghostBtn} onClick={list.reload}><FiRefreshCw size={14} /> Refresh</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={() => setFilterOpen(true)}><FiFilter size={14} /> Filter{[list.filters.status, list.filters.year].filter(Boolean).length ? ` (${[list.filters.status, list.filters.year].filter(Boolean).length})` : ''}</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={exportAll}>Export <FiDownload size={14} /></button>
           {canCreate && <button style={primaryBtn} onClick={() => setGenOpen(true)}><FiPlus size={14} /> Generate Payroll</button>}

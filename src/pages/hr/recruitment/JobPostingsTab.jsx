@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiPlus, FiEye, FiPauseCircle, FiPlayCircle, FiX, FiEdit2, FiAlertCircle,
 } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
@@ -364,13 +364,14 @@ export default function JobPostingsTab({ showToast }) {
   ];
 
   return (
-    <>
-      <div className="table-toolbar" style={{ marginBottom: 16 }}>
+    <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
+      <div className="table-toolbar" style={{ padding: '16px 24px', borderBottom: '1px solid #F1F5F9' }}>
         <div className="table-toolbar-search">
           <FiSearch size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
           <Input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Search job id, position…" style={{ paddingLeft: 36, width: '100%' }} />
         </div>
         <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={reload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
           <button className="btn btn-secondary" onClick={() => setFilterOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px' }}>
             <FiFilter size={14} /> Filter{status ? ' (1)' : ''}
           </button>
@@ -421,6 +422,6 @@ export default function JobPostingsTab({ showToast }) {
           placeholder="e.g. Position filled" btnLabel="Close Job Opening" />
       )}
       {filterOpen && <FilterDrawer onClose={() => setFilterOpen(false)} value={status} onApply={(v) => { setPage(1); setStatus(v); }} />}
-    </>
+    </div>
   );
 }

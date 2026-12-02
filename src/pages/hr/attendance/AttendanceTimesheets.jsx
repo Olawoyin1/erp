@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiSearch, FiFilter, FiDownload, FiUpload, FiEye, FiClock, FiCheckCircle, FiAlertCircle, FiUsers, FiActivity, FiLogIn, FiLogOut } from 'react-icons/fi';
+import { FiSearch, FiFilter, FiDownload, FiUpload, FiRefreshCw, FiEye, FiClock, FiCheckCircle, FiAlertCircle, FiUsers, FiActivity, FiLogIn, FiLogOut } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
@@ -407,6 +407,9 @@ export default function AttendanceTimesheets() {
               <Input value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Search employee, location…" style={{ paddingLeft: 36, width: '100%' }} />
               <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
             </div>
+            <button className="btn btn-secondary" onClick={reload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
+              <FiRefreshCw size={14} /> Refresh
+            </button>
             <button className="btn btn-secondary" onClick={() => setFilterOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
               <FiFilter size={14} /> Filter{filterCount ? ` (${filterCount})` : ''}
             </button>

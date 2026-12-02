@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiPlus, FiEye, FiEdit2, FiCheck, FiPlay, FiTrash2, FiGrid, FiList,
   FiFileText, FiClock, FiCalendar, FiAlertTriangle, FiCheckCircle,
 } from 'react-icons/fi';
@@ -310,6 +310,7 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
             <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
           </div>
           <div className="table-toolbar-actions">
+            <button type="button" className="btn btn-secondary" onClick={data.reload} style={outlineButton}><FiRefreshCw size={14} /> Refresh</button>
             <button type="button" className="btn btn-secondary" onClick={openFilter} style={outlineButton}>
               <FiFilter size={14} /> Filter{filterCount ? ` (${filterCount})` : ''}
             </button>

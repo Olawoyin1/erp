@@ -105,8 +105,6 @@ export default function InventoryStore() {
 
       <PageHeader title="Inventory & Warehouse" subtitle="Manage goods receipt, monitor inventory levels, and track warehouse stock movements across all storage locations">
         <SecondaryButton onClick={() => setNoteOpen(true)} style={{ color: '#2563EB', fontWeight: 600 }}>QHSE Handover Info</SecondaryButton>
-        {onInventory && canImport && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setImportOpen(true)}>Upload</SecondaryButton>}
-        {!onInventory && uploadConfig?.allowed && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
       </PageHeader>
 
       <StatTiles tiles={tiles} loading={(items.statsLoading || receipts.statsLoading || movements.statsLoading) && !items.stats.length} error={Boolean(items.statsError && receipts.statsError && movements.statsError)} />

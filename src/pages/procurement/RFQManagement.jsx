@@ -405,9 +405,7 @@ export default function RFQManagement() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="RFQ / RFP Management" subtitle="Manage vendor sourcing, quotations, evaluations, and contract awards from one place">
-        {(canCreate || canUpdate) && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="RFQ / RFP Management" subtitle="Manage vendor sourcing, quotations, evaluations, and contract awards from one place" />
 
       <StatTiles tiles={tiles} loading={list.statsLoading && !list.stats.length} error={Boolean(list.statsError)} />
 

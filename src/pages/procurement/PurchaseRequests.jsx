@@ -366,11 +366,7 @@ export default function PurchaseRequests() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Requisition Tracker" subtitle="Track and manage procurement requests submitted across all departments.">
-        {(canCreate || canUpdate) && (
-          <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>
-        )}
-      </PageHeader>
+      <PageHeader title="Requisition Tracker" subtitle="Track and manage procurement requests submitted across all departments." />
 
       <ListCard
         list={list}

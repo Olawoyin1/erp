@@ -102,9 +102,7 @@ export default function TechnicalProjects() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Projects" subtitle="Portfolio of all company projects — execution, progress, cost, resources">
-        {(can.create || can.update) && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Projects" subtitle="Portfolio of all company projects — execution, progress, cost, resources" />
 
       <StatTiles tiles={tiles} loading={list.statsLoading && !list.stats.length} error={Boolean(list.statsError)} />
 

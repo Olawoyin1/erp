@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiPlus, FiEye, FiEdit2, FiCopy, FiX, FiCheck, FiDownload, FiUpload, FiFilter } from 'react-icons/fi';
+import { FiRefreshCw, FiPlus, FiEye, FiEdit2, FiCopy, FiX, FiCheck, FiDownload, FiUpload, FiFilter } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
@@ -207,6 +207,7 @@ export default function StructuresTab({ showToast }) {
       <div className="table-toolbar">
         <SearchBox value={list.search} onChange={list.setSearch} placeholder="Search title, level, id…" />
         <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" style={ghostBtn} onClick={list.reload}><FiRefreshCw size={14} /> Refresh</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={() => setFilterOpen(true)}><FiFilter size={14} /> Filter{list.filters.status ? ' (1)' : ''}</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={exportAll}>Export <FiDownload size={14} /></button>
           {canCreate && <button className="btn btn-secondary" style={ghostBtn} onClick={() => setImportOpen(true)}>Upload <FiUpload size={14} /></button>}

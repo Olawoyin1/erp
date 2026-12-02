@@ -541,9 +541,7 @@ export default function PurchaseOrders() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
 
-      <PageHeader title="Purchase Order Tracking" subtitle="Track purchase orders from issuance to vendor delivery and completion">
-        {(canCreate || canUpdate) && <SecondaryButton icon={<FiUpload size={15} />} onClick={() => setUploadOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Purchase Order Tracking" subtitle="Track purchase orders from issuance to vendor delivery and completion" />
 
       <StatTiles tiles={tiles} loading={list.statsLoading && !list.stats.length} error={Boolean(list.statsError)} />
 

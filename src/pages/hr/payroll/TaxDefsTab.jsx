@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiPlus, FiEdit2, FiX, FiCheck, FiDownload, FiFilter, FiTrash2 } from 'react-icons/fi';
+import { FiRefreshCw, FiPlus, FiEdit2, FiX, FiCheck, FiDownload, FiFilter, FiTrash2 } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Drawer from '../../../components/ui/Drawer';
 import { FormField, Input, Select, DatePicker } from '../../../components/ui/FormField';
@@ -170,6 +170,7 @@ export default function TaxDefsTab({ showToast }) {
       <div className="table-toolbar">
         <SearchBox value={search} onChange={setSearch} placeholder="Search tax type…" />
         <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" style={ghostBtn} onClick={reload}><FiRefreshCw size={14} /> Refresh</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={() => setFilterOpen(true)}><FiFilter size={14} /> Filter{status ? ' (1)' : ''}</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={exportAll}>Export <FiDownload size={14} /></button>
           {canCreate && <button style={primaryBtn} onClick={() => setDrawer({ item: null })}><FiPlus size={14} /> Create Tax Definition</button>}

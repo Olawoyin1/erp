@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiEye, FiMoreVertical,
   FiCheck, FiX, FiPlus, FiAlertCircle, FiEdit2, FiMessageSquare, FiPaperclip, FiUpload,
   FiList, FiAlertTriangle, FiCheckCircle, FiInfo,
@@ -775,6 +775,7 @@ export default function GrievancesDiscipline() {
             </div>
           </div>
           <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={refreshAll} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
             <button className="btn btn-secondary" onClick={() => setFilterOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
               <FiFilter size={14} /> Filter{activeFilterCount ? ` (${activeFilterCount})` : ''}
             </button>

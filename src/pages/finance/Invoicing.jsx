@@ -361,9 +361,7 @@ export default function Invoicing() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
-      <PageHeader title="Invoicing" subtitle="Create, issue, and track customer invoices across projects">
-        {canCreate && <SecondaryButton icon={<FiUpload size={14} />} onClick={() => setImportOpen(true)}>Upload</SecondaryButton>}
-      </PageHeader>
+      <PageHeader title="Invoicing" subtitle="Create, issue, and track customer invoices across projects" />
       <StatTiles tiles={tiles} loading={statsLoading && stats.length === 0} error={Boolean(statsError)} />
 
       <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>

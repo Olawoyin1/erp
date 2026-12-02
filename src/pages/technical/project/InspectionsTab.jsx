@@ -192,9 +192,11 @@ export default function InspectionsTab({ project, refreshKey, showToast }) {
       label: 'ACTIONS',
       align: 'right',
       render: (_, row) => (
-        <div style={{ display: 'flex', gap: 4, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
           <button type="button" className="icon-btn" title="View" onClick={() => setViewId(row._id)}><FiEye size={14} /></button>
-          {canUpdate && <button type="button" className="icon-btn" title="Edit" onClick={() => setFormFor(row)}><FiEdit2 size={14} /></button>}
+          <div style={{ width: 28, flexShrink: 0 }}>
+            {canUpdate && <button type="button" className="icon-btn" title="Edit" onClick={() => setFormFor(row)}><FiEdit2 size={14} /></button>}
+          </div>
         </div>
       ),
     },

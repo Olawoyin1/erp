@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FiPlus, FiEye, FiDownload, FiMail, FiFilter, FiArrowLeft } from 'react-icons/fi';
+import { FiRefreshCw, FiPlus, FiEye, FiDownload, FiMail, FiFilter, FiArrowLeft } from 'react-icons/fi';
 import DataTable from '../../../components/ui/DataTable';
 import Pagination from '../../../components/ui/Pagination';
 import Drawer from '../../../components/ui/Drawer';
@@ -217,6 +217,7 @@ export default function PayslipsTab({ showToast }) {
       <div className="table-toolbar">
         <SearchBox value={list.search} onChange={list.setSearch} placeholder="Search employee, title, level…" />
         <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" style={ghostBtn} onClick={list.reload}><FiRefreshCw size={14} /> Refresh</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={() => setFilterOpen(true)}><FiFilter size={14} /> Filter{filterCount ? ` (${filterCount})` : ''}</button>
           <button className="btn btn-secondary" style={ghostBtn} onClick={exportAll}>Export <FiDownload size={14} /></button>
           {canCreate && <button style={primaryBtn} onClick={() => setCreateOpen(true)}><FiPlus size={14} /> Create Payslip</button>}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
+import { FiRefreshCw,
   FiSearch, FiFilter, FiDownload, FiUpload, FiPlus, FiEye, FiMoreVertical, FiCheck, FiX, FiEdit2,
   FiFileText, FiUsers, FiBookOpen, FiAlertCircle,
 } from 'react-icons/fi';
@@ -433,6 +433,7 @@ export default function TrainingCertifications() {
             <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
           </div>
           <div className="table-toolbar-actions">
+            <button className="btn btn-secondary" onClick={reload} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}><FiRefreshCw size={14} /> Refresh</button>
             <button className="btn btn-secondary" onClick={() => setFilterOpen(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px' }}>
               <FiFilter size={14} /> Filter{status ? ' (1)' : ''}
             </button>

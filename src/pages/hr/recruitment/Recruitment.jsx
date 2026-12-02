@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Toast, { useToast } from '../../../components/ui/Toast';
 import { useAnyPermission } from '../../../hooks/usePermission';
+import { TabBar } from '../../procurement/shared/ProcUi';
 import JobPostingsTab from './JobPostingsTab';
 import CandidatesTab from './CandidatesTab';
 
@@ -11,10 +12,10 @@ export default function Recruitment() {
   const { toast, showToast, hideToast } = useToast();
 
   const tabs = [
-    ...(canSeeJobs ? [{ key: 'jobPostings', label: 'Job Postings' }] : []),
-    ...(canSeeCandidates ? [{ key: 'candidates', label: 'Candidates' }] : []),
+    ...(canSeeJobs ? [{ id: 'jobPostings', label: 'Job Postings' }] : []),
+    ...(canSeeCandidates ? [{ id: 'candidates', label: 'Candidates' }] : []),
   ];
-  const activeTab = tabs.some((t) => t.key === chosenTab) ? chosenTab : tabs[0]?.key;
+  const activeTab = tabs.some((t) => t.id === chosenTab) ? chosenTab : tabs[0]?.id;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -27,23 +28,11 @@ export default function Recruitment() {
         </p>
       </div>
 
-      <div className="card" style={{ padding: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', borderBottom: '1px solid #E2E8F0', gap: 8 }}>
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <button key={tab.key} type="button" onClick={() => setChosenTab(tab.key)}
-                style={{ padding: '10px 16px', fontFamily: 'var(--font)', fontSize: '0.875rem', fontWeight: isActive ? 600 : 500, background: 'none', border: 'none', cursor: 'pointer', color: isActive ? '#1D4ED8' : '#64748B', borderBottom: isActive ? '2px solid #1D4ED8' : '2px solid transparent', marginBottom: -1 }}>
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+      <TabBar tabs={tabs} active={activeTab} onChange={setChosenTab} />
 
-        {activeTab === 'jobPostings' && <JobPostingsTab showToast={showToast} />}
-        {activeTab === 'candidates' && <CandidatesTab showToast={showToast} />}
-        {!activeTab && <div style={{ padding: 24, color: '#94A3B8', textAlign: 'center' }}>You do not have access to job postings or candidates.</div>}
-      </div>
+      {activeTab === 'jobPostings' && <JobPostingsTab showToast={showToast} />}
+      {activeTab === 'candidates' && <CandidatesTab showToast={showToast} />}
+      {!activeTab && <div style={{ padding: 24, color: '#94A3B8', textAlign: 'center' }}>You do not have access to job postings or candidates.</div>}
     </div>
   );
 }

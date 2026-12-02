@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { FiSearch, FiFilter, FiDownload, FiEye, FiPlus, FiFileText, FiTrash2, FiUnlock } from 'react-icons/fi';
+import { FiRefreshCw, FiSearch, FiFilter, FiDownload, FiEye, FiPlus, FiFileText, FiTrash2, FiUnlock } from 'react-icons/fi';
 import DataTable from '../ui/DataTable';
 import Pagination from '../ui/Pagination';
 import Badge from '../ui/Badge';
@@ -351,6 +351,7 @@ export default function ModuleDocuments({ module, title, subtitle, config: pageC
             <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }}><FiSearch size={15} /></div>
           </div>
           <div className="table-toolbar-actions">
+            <button type="button" className="btn btn-secondary" onClick={reload} style={outlineButton}><FiRefreshCw size={14} /> Refresh</button>
             {config.filterable && hasFilterControls && (
               <button type="button" className="btn btn-secondary" onClick={() => { setDraftFilters(filters); setFilterOpen(true); }} style={outlineButton}>
                 <FiFilter size={14} /> Filter{filterCount ? ` (${filterCount})` : ''}
