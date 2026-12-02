@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { FiCalendar, FiCheck, FiClock, FiEdit2, FiPlus, FiTrash2, FiUsers, FiX, FiZap } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiClock, FiEdit2, FiPlus, FiUsers, FiX, FiZap } from 'react-icons/fi';
 import Drawer from '../../../components/ui/Drawer';
 import { DatePicker, Input, Textarea } from '../../../components/ui/FormField';
 import { usePermission } from '../../../hooks/usePermission';
@@ -226,7 +226,6 @@ export default function TimesheetsTab({ project, refreshKey, showToast, onChange
     setBusy(false);
     if (res.ok) {
       setConfirm(null);
-      if (method === 'remove') setViewId(null);
       showToast(success, 'success');
       refresh();
     } else {
@@ -241,7 +240,6 @@ export default function TimesheetsTab({ project, refreshKey, showToast, onChange
     const items = [];
     if (mayChange(row)) {
       items.push({ label: 'Edit Entry', icon: <FiEdit2 size={14} color="#64748B" />, action: () => setFormFor(row) });
-      items.push({ label: 'Delete Entry', icon: <FiTrash2 size={14} color="#DC2626" />, color: '#DC2626', action: () => ask('delete', row) });
     }
     if (mayDecide(row)) {
       items.push({ label: 'Approve', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => ask('approve', row) });
@@ -273,7 +271,6 @@ export default function TimesheetsTab({ project, refreshKey, showToast, onChange
       {mayChange(record) && (
         <>
           <SecondaryButton icon={<FiEdit2 size={14} />} onClick={() => { setViewId(null); setFormFor(record); }}>Edit</SecondaryButton>
-          <SecondaryButton danger icon={<FiTrash2 size={14} />} onClick={() => ask('delete', record)}>Delete</SecondaryButton>
         </>
       )}
     </>
@@ -363,19 +360,6 @@ export default function TimesheetsTab({ project, refreshKey, showToast, onChange
           error={actionError}
           onClose={() => setConfirm(null)}
           onConfirm={(reason) => doAction('reject', [confirm.row._id, reason], 'Timesheet rejected')}
-        />
-      )}
-      {confirm?.type === 'delete' && (
-        <ConfirmModal
-          title="Delete Entry?"
-          message="This permanently removes the timesheet and its files."
-          detail={<RecordSummary rows={summaryRows(confirm.row)} />}
-          confirmLabel="Delete Entry"
-          danger
-          busy={busy}
-          error={actionError}
-          onClose={() => setConfirm(null)}
-          onConfirm={() => doAction('remove', [confirm.row._id], 'Timesheet deleted')}
         />
       )}
     </div>

@@ -8,13 +8,14 @@ import { fieldErrors, formatFileSize, openDownloadUrl } from '../documents/fileH
 import { tasksService } from '../../services/tasks.service';
 import { apiError, unwrap } from '../../services/apiHelpers';
 import { usePermission } from '../../hooks/usePermission';
-import { ALL_PRIORITIES, PRIORITY_LABEL, STATUS_KEYS, STATUS_LABEL, emptyTaskForm, formFromTask } from './taskUtils';
+import { ALL_PRIORITIES, PRIORITY_LABEL, STATUS_KEYS, STATUS_LABEL, emptyTaskForm, formFromTask, useTaskRights } from './taskUtils';
 
 const statusOptions = STATUS_KEYS.map((key) => ({ value: key, label: STATUS_LABEL[key] }));
 
 function TaskFormPanel({ mode, task, module, config, onClose, onSaved, notify }) {
   const canUpdate = usePermission('core.task.update');
   const isEdit = mode === 'edit';
+  const { userId } = useTaskRights();
   const { fields, labels } = config;
 
   const [form, setForm] = useState(() => (isEdit && task ? formFromTask(task) : emptyTaskForm));
@@ -182,7 +183,8 @@ function TaskFormPanel({ mode, task, module, config, onClose, onSaved, notify })
       <DatePicker value={form.dueDate} onChange={(e) => set('dueDate', e.target.value)} error={!!errors.dueDate} />
     </FormField>
   );
-  const statusField = fields.status && !isEdit && (
+  // Only the assignee moves a task on, so a status is offered only for a task you give yourself.
+  const statusField = fields.status && !isEdit && form.assigneeId === userId && (
     <FormField label="STATUS">
       <Select value={status} onChange={(e) => setStatus(e.target.value)} options={statusOptions} />
     </FormField>

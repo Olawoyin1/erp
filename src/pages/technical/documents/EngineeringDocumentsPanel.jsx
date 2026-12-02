@@ -279,7 +279,7 @@ export default function EngineeringDocumentsPanel({ projectId, showToast }) {
       if (canDecide) act('Reject', <FiX size={14} color="#DC2626" />, 'reject', '#DC2626');
     }
     if (row.status === 'approved' && row.clientFacing && canDecide) act('Mark as Sent to Client', <FiSend size={14} color="#16A34A" />, 'sent', '#16A34A');
-    if (canUpdate && !MID_REVIEW.includes(row.status)) items.push({ label: 'Replace Document', icon: <FiRefreshCw size={14} color="#64748B" />, action: () => setFormFor(row) });
+    if (canUpdate && own(row) && !MID_REVIEW.includes(row.status)) items.push({ label: 'Replace Document', icon: <FiRefreshCw size={14} color="#64748B" />, action: () => setFormFor(row) });
     items.push({ label: 'Download File', icon: <FiDownload size={14} color="#64748B" />, action: () => downloadFileOf(row) });
     return items;
   };
@@ -319,7 +319,7 @@ export default function EngineeringDocumentsPanel({ projectId, showToast }) {
         </>
       )}
       {record.status === 'approved' && record.clientFacing && canDecide && <PrimaryButton icon={<FiSend size={14} />} onClick={() => ask('sent', record)}>Mark as Sent to Client</PrimaryButton>}
-      {canUpdate && !MID_REVIEW.includes(record.status) && <SecondaryButton icon={<FiRefreshCw size={14} />} onClick={() => setFormFor(record)}>Replace</SecondaryButton>}
+      {canUpdate && own(record) && !MID_REVIEW.includes(record.status) && <SecondaryButton icon={<FiRefreshCw size={14} />} onClick={() => setFormFor(record)}>Replace</SecondaryButton>}
       <SecondaryButton icon={<FiEye size={14} />} onClick={() => downloadFileOf(record)}>Download File</SecondaryButton>
     </>
   );

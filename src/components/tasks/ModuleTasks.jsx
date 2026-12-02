@@ -146,10 +146,12 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
     }
   };
 
+  const ownSelected = selectedIds.filter((id) => data.items.some((task) => task._id === id && rights.isAssignee(task)));
+
   const markSelectedDone = async () => {
     setBusy(true);
     let failed = 0;
-    for (const id of selectedIds) {
+    for (const id of ownSelected) {
       try {
         await tasksService.setStatus(id, 'done');
       } catch {
@@ -157,7 +159,7 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
       }
     }
     setBusy(false);
-    notify(failed ? `${failed} of ${selectedIds.length} tasks could not be updated` : 'Selected tasks marked as Done', failed ? 'error' : 'success');
+    notify(failed ? `${failed} of ${ownSelected.length} tasks could not be updated` : 'Selected tasks marked as Done', failed ? 'error' : 'success');
     await afterWrite();
   };
 
@@ -204,8 +206,8 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
     const items = [];
     if (canUpdate && row.status !== 'done') {
       if (rights.canManage(row)) items.push({ label: 'Edit Task', icon: <FiEdit2 size={14} />, action: () => setFormState({ mode: 'edit', task: row }) });
-      if (row.status === 'todo') items.push({ label: 'Start Task', icon: <FiPlay size={14} />, action: () => changeStatus(row, 'in_progress') });
-      items.push({ label: config.markDoneLabel || 'Mark as Done', icon: <FiCheck size={14} />, color: '#16A34A', action: () => changeStatus(row, 'done') });
+      if (rights.isAssignee(row) && row.status === 'todo') items.push({ label: 'Start Task', icon: <FiPlay size={14} />, action: () => changeStatus(row, 'in_progress') });
+      if (rights.isAssignee(row)) items.push({ label: config.markDoneLabel || 'Mark as Done', icon: <FiCheck size={14} />, color: '#16A34A', action: () => changeStatus(row, 'done') });
     }
     if (canDelete && rights.canManage(row)) items.push({ label: config.deleteLabel, icon: <FiTrash2 size={14} />, color: '#DC2626', action: () => setDeleting(row) });
     return items;
@@ -337,7 +339,7 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
         {selectedIds.length > 0 && view === 'table' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', backgroundColor: '#F0F9FF', borderRadius: 8, fontSize: '0.813rem', color: '#0F172A' }}>
             <span>{selectedIds.length} selected</span>
-            {canUpdate && (
+            {canUpdate && ownSelected.length > 0 && (
               <button type="button" onClick={markSelectedDone} disabled={busy} style={{ background: 'none', border: 'none', color: '#16A34A', fontWeight: 600, cursor: 'pointer' }}>
                 Mark as Done
               </button>
@@ -355,7 +357,7 @@ export default function ModuleTasks({ module, title, subtitle, config: pageConfi
           <SkeletonRows columns={columns.length + 1} />
         ) : view === 'board' ? (
           hasRows ? (
-            <TaskBoard board={data.board} loading={data.loading} canMove={canUpdate} onOpen={(task) => setDetailId(task._id)} onMove={moveOnBoard} />
+            <TaskBoard board={data.board} loading={data.loading} canMove={canUpdate ? rights.isAssignee : false} onOpen={(task) => setDetailId(task._id)} onMove={moveOnBoard} />
           ) : (
             <div style={{ textAlign: 'center', padding: 40, color: '#64748B' }}>{emptyText}</div>
           )

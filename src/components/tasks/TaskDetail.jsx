@@ -81,7 +81,7 @@ function TaskDetailPanel({ taskId, config, onClose, onEdit, onStatusChange, noti
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: '#F8FAFC', padding: '12px 16px', borderRadius: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: '0.813rem', color: '#64748B' }}>Status:</span>
-          {canUpdate ? (
+          {canUpdate && rights.isAssignee(task) ? (
             <div style={{ width: 150 }}>
               <Select
                 value={task.status}

@@ -62,5 +62,7 @@ export function useTaskRights() {
     viewAll,
     userId,
     canManage: (task) => viewAll || (!!userId && idOf(task?.createdBy) === userId),
+    // Only the person a task is assigned to starts it or marks it as done.
+    isAssignee: (task) => !!userId && idOf(task?.assigneeId) === userId,
   };
 }

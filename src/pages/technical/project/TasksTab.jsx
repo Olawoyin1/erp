@@ -4,7 +4,7 @@ import Drawer from '../../../components/ui/Drawer';
 import { DatePicker, Input, Textarea } from '../../../components/ui/FormField';
 import TaskBoard from '../../../components/tasks/TaskBoard';
 import TaskDetail from '../../../components/tasks/TaskDetail';
-import { ALL_PRIORITIES, PRIORITY_LABEL, PRIORITY_STYLE, STATUS_LABEL, toDateInput } from '../../../components/tasks/taskUtils';
+import { ALL_PRIORITIES, PRIORITY_LABEL, PRIORITY_STYLE, STATUS_LABEL, toDateInput, useTaskRights } from '../../../components/tasks/taskUtils';
 import { personName } from '../../../components/documents/fileHelpers';
 import { usePermission } from '../../../hooks/usePermission';
 import { apiError } from '../../../services/apiHelpers';
@@ -169,6 +169,7 @@ export default function TasksTab({ project, showToast }) {
   const projectId = project._id;
   const canCreate = usePermission('core.task.create');
   const canUpdate = usePermission('core.task.update');
+  const rights = useTaskRights();
   const canDelete = usePermission('core.task.delete');
   const open = project.status !== 'completed';
 
@@ -233,8 +234,8 @@ export default function TasksTab({ project, showToast }) {
     const items = [];
     if (canUpdate && row.status !== 'done') {
       items.push({ label: 'Edit Task', icon: <FiEdit2 size={14} color="#64748B" />, action: () => setFormFor(row) });
-      if (row.status === 'todo') items.push({ label: 'Start Task', icon: <FiPlay size={14} color="#2563EB" />, action: () => changeStatus(row, 'in_progress') });
-      items.push({ label: 'Mark as Done', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => changeStatus(row, 'done') });
+      if (rights.isAssignee(row) && row.status === 'todo') items.push({ label: 'Start Task', icon: <FiPlay size={14} color="#2563EB" />, action: () => changeStatus(row, 'in_progress') });
+      if (rights.isAssignee(row)) items.push({ label: 'Mark as Done', icon: <FiCheck size={14} color="#16A34A" />, color: '#16A34A', action: () => changeStatus(row, 'done') });
     }
     if (canDelete) items.push({ label: 'Cancel Task', icon: <FiTrash2 size={14} color="#DC2626" />, color: '#DC2626', action: () => { setActionError(''); setRemoving(row); } });
     return items;
@@ -250,7 +251,7 @@ export default function TasksTab({ project, showToast }) {
     { key: 'status', label: 'STATUS', render: (_, row) => { const s = taskStatus(row); return <TechBadge status={s.status} label={s.label} />; } },
     { key: 'actions', label: 'ACTIONS', align: 'right', render: (_, row) => <RowActions onView={() => setDetailId(row._id)} items={menuItems(row)} /> },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [canUpdate, canDelete]);
+  ], [canUpdate, canDelete, rights.userId]);
 
   const onExport = async () => {
     const message = await exporter.run();
@@ -324,7 +325,7 @@ export default function TasksTab({ project, showToast }) {
           </ListToolbar>
           <div style={{ padding: '0 24px 16px' }}>
             {board.state === 'error' && <FormError message={board.error} />}
-            <TaskBoard board={board.data} loading={board.state === 'loading'} canMove={canUpdate} onOpen={(task) => setDetailId(task._id)} onMove={moveOnBoard} />
+            <TaskBoard board={board.data} loading={board.state === 'loading'} canMove={canUpdate ? rights.isAssignee : false} onOpen={(task) => setDetailId(task._id)} onMove={moveOnBoard} />
           </div>
         </div>
       )}
