@@ -973,7 +973,7 @@ export default function GeneralLedger() {
     canAccounts && { id: 'accounts', label: 'Chart of Accounts' },
     canJournals && { id: 'journals', label: 'Journal Entries' },
     canLedger && { id: 'ledger', label: 'Ledger' },
-    canPeriods && { id: 'periods', label: 'Accounting Periods' },
+    // canPeriods && { id: 'periods', label: 'Accounting Periods' },
   ].filter(Boolean);
   const [tab, setTab] = useState(null);
   const active = tab && tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id;
@@ -1023,7 +1023,7 @@ export default function GeneralLedger() {
       {active === 'accounts' && <AccountsTab perms={perms} onChanged={onChanged} showToast={showToast} refreshKey={0} />}
       {active === 'journals' && <JournalsTab perms={perms} onChanged={onChanged} showToast={showToast} refreshKey={0} />}
       {active === 'ledger' && <LedgerTab showToast={showToast} />}
-      {active === 'periods' && <PeriodsTab canClose={canClose} onChanged={onChanged} showToast={showToast} />}
+      {/* {active === 'periods' && <PeriodsTab canClose={canClose} onChanged={onChanged} showToast={showToast} />} */}
     </div>
   );
 }
