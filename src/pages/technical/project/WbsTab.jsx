@@ -8,7 +8,6 @@ import { wbsService } from '../../../services/technical.service';
 import { wbsSlice } from '../../../store/technical/slices';
 import {
   Choice, ConfirmModal, DetailGrid, Field, FilterDrawer, FormBody, FormError, ListCard, ListToolbar, Panel, PrimaryButton, RecordSummary, SecondaryButton, TwoCol,
-  ViewHeader,
 } from '../../procurement/shared/ProcUi';
 import { ProgressBar, RowActions, TechBadge } from '../shared/TechUi';
 import { useRecord, useRunAction, useSelection, useTechExport, useTechList, useTechLookups } from '../shared/techHooks';
@@ -181,18 +180,40 @@ function ActivityFormDrawer({ projectId, activity, parent, onClose, onSaved }) {
 function ViewActivityDrawer({ id, refreshKey, actions, onClose }) {
   const { record, error, loading } = useRecord(wbsService, id, refreshKey);
   const parent = record?.parentActivityId && typeof record.parentActivityId === 'object' ? record.parentActivityId : null;
+
+  const titleEl = record ? (
+    <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10 }}>
+      <span style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#1D4ED8', flexShrink: 0, marginTop: 2 }}>
+        <FiList size={16} />
+      </span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: '1.125rem', fontWeight: 700, color: '#0F172A', lineHeight: 1 }}>{record.activityName}</span>
+        <span style={{ fontSize: '0.875rem', color: '#64748B', fontWeight: 400 }}>{`WBS ${record.wbsCode} • ${refName(record.assignedTo, 'fullName')}`}</span>
+      </span>
+    </span>
+  ) : 'Activity';
+
   return (
-    <Drawer isOpen onClose={onClose} title="" width="680px">
+    <Drawer
+      isOpen
+      onClose={onClose}
+      title={titleEl}
+      width="680px"
+    >
       {loading && <div style={{ padding: 24, color: '#64748B' }}>Loading activity…</div>}
       {error && <FormError message={error} />}
       {record && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: -8 }}>
-          <ViewHeader icon={<FiList size={22} />} title={record.activityName} subtitle={`WBS ${record.wbsCode} • ${refName(record.assignedTo, 'fullName')}`}>
-            {actions(record)}
-          </ViewHeader>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.813rem', color: '#64748B' }}>
-            Status: <TechBadge status={record.status} /> <TechBadge status={record.priority} label={record.priority} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Status strip — badges left, action buttons right */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, backgroundColor: '#F8FAFC', padding: '10px 24px', margin: '-24px -24px 0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.813rem', color: '#64748B' }}>
+              Status: <TechBadge status={record.status} /> <TechBadge status={record.priority} label={record.priority} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {actions(record)}
+            </div>
           </div>
+
           <ProgressBar value={record.progressPercent} color={record.status === 'completed' ? '#22C55E' : '#3B82F6'} />
           <DetailGrid
             items={[

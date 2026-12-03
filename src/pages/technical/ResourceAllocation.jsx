@@ -7,7 +7,6 @@ export default function ResourceAllocation() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}
-      <PageHeader title="Resource Allocation" subtitle="Manage resource requests, approvals, allocations, and returns across all projects" />
       <ResourceRequestsPanel showToast={showToast} />
     </div>
   );

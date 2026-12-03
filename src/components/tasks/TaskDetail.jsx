@@ -63,22 +63,9 @@ function TaskDetailPanel({ taskId, config, onClose, onEdit, onStatusChange, noti
   ) : error ? (
     <div style={{ padding: 16, borderRadius: 8, backgroundColor: '#FEF2F2', color: '#991B1B', fontSize: '0.85rem' }}>{error}</div>
   ) : task ? (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-          <div style={{ padding: 8, backgroundColor: '#EFF6FF', borderRadius: 6, color: '#2563EB', display: 'flex' }}><FiList size={20} /></div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0F172A', margin: 0 }}>{task.title}</h2>
-              <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Priority:</span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, padding: '2px 10px', borderRadius: 12, backgroundColor: priority?.bg, color: priority?.color }}>{PRIORITY_LABEL[task.priority]}</span>
-            </div>
-            <div style={{ fontSize: '0.813rem', color: '#64748B', marginTop: 4 }}>{personName(task.assigneeId)} • {task.taskNo}</div>
-          </div>
-        </div>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: '#F8FAFC', padding: '12px 16px', borderRadius: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, backgroundColor: '#F8FAFC', padding: '14px 24px', margin: '0 -24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: '0.813rem', color: '#64748B' }}>Status:</span>
           {canUpdate && rights.isAssignee(task) ? (
@@ -151,7 +138,31 @@ function TaskDetailPanel({ taskId, config, onClose, onEdit, onStatusChange, noti
   if (config.viewStyle === 'modal') {
     return <Modal isOpen onClose={onClose} maxWidth="640px">{content}</Modal>;
   }
-  return <Drawer isOpen onClose={onClose} title="Task Details" subtitle={task?.taskNo} width="680px">{content}</Drawer>;
+
+  const drawerTitle = task ? (
+    <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10 }}>
+      <span style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0, marginTop: 2 }}>
+        <FiList size={16} />
+      </span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span>{task.title}</span>
+          {priority && (
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, backgroundColor: priority.bg, color: priority.color }}>{PRIORITY_LABEL[task.priority]}</span>
+          )}
+        </span>
+        <span style={{ fontSize: '0.813rem', color: '#64748B', fontWeight: 400 }}>
+          {personName(task.assigneeId)}{task.taskNo ? ` • ${task.taskNo}` : ''}
+        </span>
+      </span>
+    </span>
+  ) : 'Task';
+
+  return (
+    <Drawer isOpen onClose={onClose} title={drawerTitle} width="680px" noPaddingTop>
+      {content}
+    </Drawer>
+  );
 }
 
 export default function TaskDetail({ taskId, ...rest }) {

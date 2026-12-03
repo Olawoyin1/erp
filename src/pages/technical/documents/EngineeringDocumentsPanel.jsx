@@ -164,17 +164,33 @@ function DocumentFormModal({ record, fixedProjectId, onClose, onSaved }) {
 function ViewDocumentDrawer({ id, refreshKey, showProject, actions, onClose }) {
   const { record, error, loading } = useRecord(engineeringDocumentService, id, refreshKey);
   const trail = useFetched(() => engineeringDocumentService.history(id), id, refreshKey);
+  
+  const drawerTitle = record ? (
+    <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10 }}>
+      <span style={{ width: 32, height: 32, borderRadius: 8, background: '#EFF6FF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0, marginTop: 2 }}>
+        <FiFileText size={16} />
+      </span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span>{record.documentTitle}</span>
+        <span style={{ fontSize: '0.813rem', color: '#64748B', fontWeight: 400 }}>
+          {record.documentId} • {refName(record.preparedBy, 'fullName')}
+        </span>
+      </span>
+    </span>
+  ) : 'Engineering Document';
+  
   return (
-    <Drawer isOpen onClose={onClose} title="" width="680px">
+    <Drawer isOpen onClose={onClose} title={drawerTitle} width="680px" noPaddingTop>
       {loading && <div style={{ padding: 24, color: '#64748B' }}>Loading document…</div>}
       {error && <FormError message={error} />}
       {record && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: -8 }}>
-          <ViewHeader icon={<FiFileText size={22} />} title={record.documentTitle} subtitle={`${record.documentId} • ${refName(record.preparedBy, 'fullName')}`} />
-          <StatusLine status={<TechBadge status={record.status} />}>
-            <span style={{ flex: 1 }} />
-            {actions(record)}
-          </StatusLine>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ backgroundColor: '#F8FAFC', padding: '18px 24px', margin: '0 -24px' }}>
+            <StatusLine status={<TechBadge status={record.status} />}>
+              <span style={{ flex: 1 }} />
+              {actions(record)}
+            </StatusLine>
+          </div>
           <DrawerTabs tabs={[{ id: 'details', label: 'Details' }, { id: 'history', label: 'History' }]}>
             {(tab) => (tab === 'details' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

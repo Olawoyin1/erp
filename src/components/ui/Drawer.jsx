@@ -13,6 +13,7 @@ export default function Drawer({
   children,
   footer,
   width = '680px',
+  noPaddingTop = false,
 }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -109,7 +110,7 @@ export default function Drawer({
         </div>
 
         {/* Drawer Scrollable Body */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>{children}</div>
+        <div style={{ flex: 1, overflowY: 'auto', padding: noPaddingTop ? '0 24px 24px' : '24px' }}>{children}</div>
 
         {/* Drawer Footer */}
         {footer && (
